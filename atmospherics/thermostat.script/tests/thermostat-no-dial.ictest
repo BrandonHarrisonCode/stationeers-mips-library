@@ -6,14 +6,20 @@
     {
       "name": "uses the default upper limit without a dial",
       "focusProgram": "main-program",
-      "maxTicks": 5,
+      "maxTicks": 7,
       "maxOperations": 100000,
       "initial": {
-        "device(\"gas-sensor\").Temperature": 300,
+        "device(\"gas-sensor\").Temperature": 298.15,
         "device(\"cooler\").On": 0,
         "device(\"heater\").On": 0
       },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"gas-sensor\").Temperature": 297 } },
+        { "tick": 5, "set": { "device(\"gas-sensor\").Temperature": 295.65 } }
+      ],
       "expect": [
+        { "expression": "device(\"cooler\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"cooler\").On", "expected": 0, "atTick": 6 },
         {
           "eventually": "device(\"cooler\").On == 1",
           "withinTicks": 4
@@ -26,14 +32,20 @@
     {
       "name": "uses the default lower limit without a dial",
       "focusProgram": "main-program",
-      "maxTicks": 5,
+      "maxTicks": 7,
       "maxOperations": 100000,
       "initial": {
-        "device(\"gas-sensor\").Temperature": 290,
+        "device(\"gas-sensor\").Temperature": 293.15,
         "device(\"cooler\").On": 0,
         "device(\"heater\").On": 0
       },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"gas-sensor\").Temperature": 294 } },
+        { "tick": 5, "set": { "device(\"gas-sensor\").Temperature": 295.65 } }
+      ],
       "expect": [
+        { "expression": "device(\"heater\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"heater\").On", "expected": 0, "atTick": 6 },
         {
           "eventually": "device(\"heater\").On == 1",
           "withinTicks": 4

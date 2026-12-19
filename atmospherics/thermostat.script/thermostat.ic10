@@ -11,18 +11,14 @@ alias actualTemp r12
 define DefaultMinTemp 293.15 # Kelvin
 define DefaultMaxTemp 298.15 # Kelvin
 define DialMaxTemp 50 # Celsius
-define DialTempOffset 2 
+define DialTempOffset 2
 define KelvinOffset 273.15
 
 init:
 move maxTemp DefaultMaxTemp
 move minTemp DefaultMinTemp
-
-brdns Cooler 2
-s Cooler Lock 1
-
-brdns Heater 2
-s Heater Lock 1
+add desiredTemp minTemp maxTemp
+div desiredTemp desiredTemp 2
 
 brdns Dial 2
 s Dial Mode DialMaxTemp
@@ -33,7 +29,7 @@ start:
     dial:
     bdns Dial setTemp
     l desiredTemp Dial Setting
-    add desiredTemp KelvinOffset desiredTemp 
+    add desiredTemp KelvinOffset desiredTemp
     s db Setting desiredTemp
     add maxTemp desiredTemp DialTempOffset
     sub minTemp desiredTemp DialTempOffset
@@ -43,11 +39,19 @@ start:
 
     bdns Cooler heater
     cooler:
-    sgt r0 actualTemp maxTemp
+    sge r0 actualTemp maxTemp
+    sgt r1 actualTemp desiredTemp
+    l r2 Cooler On
+    and r1 r1 r2
+    or r0 r0 r1
     s Cooler On r0
 
     bdns Heater start
     heater:
-    slt r0 actualTemp minTemp
+    sle r0 actualTemp minTemp
+    slt r1 actualTemp desiredTemp
+    l r2 Heater On
+    and r1 r1 r2
+    or r0 r0 r1
     s Heater On r0
 j start
