@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-no-dial.icsim",
+  "seed": 1,
+  "cases": [
+    {
+      "name": "uses the default upper limit without a dial",
+      "focusProgram": "main-program",
+      "maxTicks": 5,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"gas-sensor\").Temperature": 300,
+        "device(\"cooler\").On": 0,
+        "device(\"heater\").On": 0
+      },
+      "expect": [
+        {
+          "eventually": "device(\"cooler\").On == 1",
+          "withinTicks": 4
+        },
+        {
+          "always": "device(\"heater\").On == 0"
+        }
+      ]
+    },
+    {
+      "name": "uses the default lower limit without a dial",
+      "focusProgram": "main-program",
+      "maxTicks": 5,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"gas-sensor\").Temperature": 290,
+        "device(\"cooler\").On": 0,
+        "device(\"heater\").On": 0
+      },
+      "expect": [
+        {
+          "eventually": "device(\"heater\").On == 1",
+          "withinTicks": 4
+        },
+        {
+          "always": "device(\"cooler\").On == 0"
+        }
+      ]
+    }
+  ]
+}

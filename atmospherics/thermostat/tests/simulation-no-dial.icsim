@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    {
+      "id": "main-program",
+      "path": "../thermostat.ic10",
+      "language": "ic10"
+    }
+  ],
+  "networks": [
+    {
+      "id": "data",
+      "kind": "cable",
+      "cableRole": "powerAndData"
+    },
+    {
+      "id": "cooler-pipe",
+      "kind": "gas"
+    }
+  ],
+  "devices": [
+    {
+      "id": "thermostat-ic",
+      "prefab": "StructureCircuitHousing",
+      "connections": {
+        "0": "data",
+        "1": "data"
+      },
+      "ic": {
+        "pins": {
+          "d0": "gas-sensor",
+          "d1": "cooler",
+          "d2": "heater"
+        }
+      },
+      "programId": "main-program"
+    },
+    {
+      "id": "gas-sensor",
+      "prefab": "StructureGasSensor",
+      "name": "Temperature Sensor",
+      "connections": {
+        "0": "data"
+      },
+      "fields": {
+        "Temperature": 300
+      }
+    },
+    {
+      "id": "cooler",
+      "prefab": "StructureWallCooler",
+      "name": "Cooler",
+      "connections": {
+        "0": "cooler-pipe",
+        "1": "data"
+      },
+      "fields": {
+        "On": 0,
+        "Lock": 0
+      }
+    },
+    {
+      "id": "heater",
+      "prefab": "StructureWallHeater",
+      "name": "Heater",
+      "connections": {
+        "0": "data"
+      },
+      "fields": {
+        "On": 0,
+        "Lock": 0
+      }
+    }
+  ]
+}

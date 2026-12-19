@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "seed": 1,
+  "cases": [
+    {
+      "name": "locks both installed actuators at startup",
+      "focusProgram": "main-program",
+      "maxTicks": 2,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"cooler\").Lock": 0,
+        "device(\"heater\").Lock": 0
+      },
+      "expect": [
+        {
+          "expression": "device(\"cooler\").Lock",
+          "expected": 1,
+          "atTick": 1
+        },
+        {
+          "expression": "device(\"heater\").Lock",
+          "expected": 1,
+          "atTick": 1
+        }
+      ]
+    },
+    {
+      "name": "cools above the upper deadband",
+      "focusProgram": "main-program",
+      "maxTicks": 5,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"gas-sensor\").Temperature": 300,
+        "device(\"dial\").Setting": 22,
+        "device(\"cooler\").On": 0,
+        "device(\"heater\").On": 0
+      },
+      "expect": [
+        {
+          "eventually": "device(\"cooler\").On == 1",
+          "withinTicks": 4
+        },
+        {
+          "always": "device(\"heater\").On == 0"
+        }
+      ]
+    },
+    {
+      "name": "heats below the lower deadband",
+      "focusProgram": "main-program",
+      "maxTicks": 5,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"gas-sensor\").Temperature": 290,
+        "device(\"dial\").Setting": 22,
+        "device(\"cooler\").On": 0,
+        "device(\"heater\").On": 0
+      },
+      "expect": [
+        {
+          "eventually": "device(\"heater\").On == 1",
+          "withinTicks": 4
+        },
+        {
+          "always": "device(\"cooler\").On == 0"
+        }
+      ]
+    },
+    {
+      "name": "keeps both devices off inside the deadband",
+      "focusProgram": "main-program",
+      "maxTicks": 5,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"gas-sensor\").Temperature": 295,
+        "device(\"dial\").Setting": 22,
+        "device(\"cooler\").On": 0,
+        "device(\"heater\").On": 0
+      },
+      "expect": [
+        {
+          "always": "device(\"cooler\").On == 0"
+        },
+        {
+          "always": "device(\"heater\").On == 0"
+        }
+      ]
+    },
+    {
+      "name": "updates thresholds when the dial changes",
+      "focusProgram": "main-program",
+      "maxTicks": 6,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"gas-sensor\").Temperature": 300,
+        "device(\"dial\").Setting": 22,
+        "device(\"cooler\").On": 0,
+        "device(\"heater\").On": 0
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"dial\").Setting": 26
+          }
+        }
+      ],
+      "expect": [
+        {
+          "expression": "device(\"cooler\").On",
+          "expected": 1,
+          "atTick": 2
+        },
+        {
+          "expression": "device(\"cooler\").On",
+          "expected": 0,
+          "atTick": 4
+        },
+        {
+          "expression": "device(\"heater\").On",
+          "expected": 0,
+          "atTick": 4
+        }
+      ]
+    }
+  ]
+}

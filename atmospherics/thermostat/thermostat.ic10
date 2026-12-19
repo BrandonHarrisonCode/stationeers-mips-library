@@ -22,7 +22,7 @@ brdns Cooler 2
 s Cooler Lock 1
 
 brdns Heater 2
-s Cooler Lock 1
+s Heater Lock 1
 
 brdns Dial 2
 s Dial Mode DialMaxTemp
