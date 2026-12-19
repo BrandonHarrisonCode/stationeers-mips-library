@@ -1,0 +1,127 @@
+alias door1 d0
+alias AV1 d1
+alias gassensor1 d2
+alias door2 d3
+alias AV2 d4
+alias gassensor2 d5
+define InternalGasSensorName HASH("Airlock Gas Sensor")
+
+define MINTEMP 263.15 # -10C in Kelvin
+define MAXTEMP 323.15 # 50C in Kelvin
+define MINOXYGEN 5000 # 5kPa partial pressure of oxygen
+define MAXPRESSURE 150000 # 150kPa total pressure
+define MAXNITROUSOXIDEPER 1 # 1% nitrous oxide
+define MAXVOLATILESPER 1 # 1% volatiles
+define MAXPOLLUTANTPER 1 # 1% pollutant
+
+init:
+s door1 Mode 1 # Logic mode
+s AV1 Mode Vent.Inward
+s door2 Mode 1 # Logic mode
+s AV2 Mode Vent.Inward
+s AV1 On 0
+s AV2 On 0
+normalOperation:
+    move r1 2
+    jal atmosphereCheck
+    bnez r0 startOpenDoor1
+    move r1 5
+    jal atmosphereCheck
+    bnez r0 startOpenDoor1
+    s door1 Open 1
+    s door2 Open 1
+    s door1 Setting 0
+    s door2 Setting 0
+    yield
+j normalOperation
+
+startOpenDoor1:
+s AV1 On 0
+s AV2 On 0
+openDoor1:
+    move r1 2
+    jal atmosphereCheck
+    beqz r0 normalOperation
+    move r1 5
+    jal atmosphereCheck
+    beqz r0 normalOperation
+    s door1 Open 1
+    s door1 Setting 1
+    s door2 Open 0
+    s door2 Setting 0
+    yield
+    l r0 door1 Setting
+    beqz r0 closingDoor1
+    l r1 door2 Setting
+    bnez r1 closingDoor1
+j openDoor1
+closingDoor1:
+    s door1 Open 0
+    yield
+    l r0 door1 Idle
+    bnez r0 emptyAirlock1
+j closingDoor1
+emptyAirlock1:
+    s AV1 On 1
+    yield
+    lbn r0 HASH("StructureGasSensor") InternalGasSensorName Pressure Maximum
+    beqz r0 startOpenDoor2
+j emptyAirlock1
+
+startOpenDoor2:
+s AV1 On 0
+s AV2 On 0
+openDoor2:
+    move r1 2
+    jal atmosphereCheck
+    beqz r0 normalOperation
+    move r1 5
+    jal atmosphereCheck
+    beqz r0 normalOperation
+    s door1 Open 0
+    s door1 Setting 0
+    s door2 Open 1
+    s door2 Setting 1
+    yield
+    l r0 door1 Setting
+    bnez r0 closingDoor2
+    l r1 door2 Setting
+    beqz r1 closingDoor2
+j openDoor2
+closingDoor2:
+    s door2 Open 0
+    yield
+    l r0 door2 Idle
+    bnez r0 emptyAirlock2
+j closingDoor2
+emptyAirlock2:
+    s AV2 On 1
+    yield
+    lbn r0 HASH("StructureGasSensor") InternalGasSensorName Pressure Maximum
+    beqz r0 startOpenDoor1
+j emptyAirlock2
+
+atmosphereCheck:
+l r0 dr1 Combustion
+l r14 dr1 Temperature
+l r13 dr1 Pressure
+l r12 dr1 RatioOxygen
+l r11 dr1 RatioNitrousOxide
+l r10 dr1 RatioVolatiles
+l r9 dr1 RatioPollutant
+slt r8 r14 MINTEMP # Check temp bounds
+sgt r7 r14 MAXTEMP
+or r8 r7 r8
+or r0 r0 r8
+sgt r8 r13 MAXPRESSURE # Check pressure
+or r0 r0 r8
+mul r8 r12 r13 # Calculate partial pressure of oxygen
+slt r8 r8 MINOXYGEN
+or r0 r0 r8
+sgt r8 r11 MAXNITROUSOXIDEPER # Check nitrous oxide %
+or r0 r0 r8
+sgt r8 r10 MAXVOLATILESPER # Check volatiles %
+or r0 r0 r8
+sgt r8 r9 MAXPOLLUTANTPER # Check pollutant %
+or r0 r0 r8
+ra

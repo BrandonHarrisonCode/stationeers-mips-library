@@ -1,0 +1,18 @@
+##### User Config #####
+define MinInputPressure 500 # kPa | Minimum fuel input pressure required to activate the combustor
+define MaxOutputPressure 10000 # kPa | Maximum output pressure allowed before shutting off the combustor
+##### End User Config #####
+
+define WaterMolsPerLiter 55.6 # mols
+
+init:
+s db Mode 0
+start:
+	yield
+	l r0 db PressureInput
+	sge r0 r0 MinInputPressure
+	l r1 db PressureOutput
+	slt r1 r1 MaxOutputPressure
+	and r0 r0 r1
+	s db Mode r0
+j start

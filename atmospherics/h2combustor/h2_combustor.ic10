@@ -1,8 +1,3 @@
-# Make sure there's enough input
-# Make sure output isn't too full
-# Check first stage of the water tank, and stop at 1mpa
-# Turn on the pump when the first stage is cool enough
-
 ##### User Config #####
 define MinInputPressure 500 # kPa
 define MaxOutputPressure 3000 # kPa
@@ -34,7 +29,7 @@ start:
 	yield
 	s Stage1Pump On 0
 	jal calcMoles
-bge Stage1WaterLiters Stage1MaxLiters drainWater 
+	bge Stage1WaterLiters Stage1MaxLiters drainWater
 	
 	l InputPressure db PressureInput
 	l OutputPressure db PressureOutput

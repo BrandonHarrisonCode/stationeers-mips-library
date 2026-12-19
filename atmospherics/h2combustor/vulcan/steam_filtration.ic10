@@ -1,0 +1,78 @@
+##### User Config #####
+define MinInputPressure 5000 # kPa | Minimum input pressure required to activate the filtration unit
+define MaxOutputPressure 10000 # kPa | Maximum output pressure allowed before shutting off the filtration unit
+define MinRatio 0.0 # % | Don't filter unless greater than this percent (higher tends to be more efficient)
+
+define LiquidFillPercentage 0.8 # % | Percentage of PAT to fill with filtered water before stopping filtration
+define MinCoolantPressure 1000 # kPa | Minimum coolant pressure to run the steam filtration system
+
+define CycleLength 60 # Ticks (0.5s) | How long to run the system once activated
+##### End User Config #####
+
+alias WarningLight d0
+alias SteamFiltration d1
+alias PACondenser d2
+alias PATWater d3
+alias PATCoolant d4
+alias CoolantVP d5
+
+define WaterMolsPerLiter 55.6 # mols
+
+alias Timer r15
+
+init:
+s SteamFiltration On 1
+s SteamFiltration Mode 0
+s CoolantVP On 0
+s CoolantVP Setting 10 # L
+s PACondenser On 1
+s PACondenser Lock 1
+bdnvs PATWater On skipwater
+s PATWater On 1
+s PATWater Lock 1
+skipwater:
+bdnvs PATCoolant On start
+s PATCoolant On 1
+s PATCoolant Lock 1
+
+start:
+	yield
+    startFilter:
+	l r0 SteamFiltration RatioSteamInput
+	sgt r0 r0 MinRatio
+	l r1 SteamFiltration PressureInput
+    sge r1 r1 MinInputPressure
+    l r2 SteamFiltration PressureOutput
+    slt r2 r2 MaxOutputPressure
+    l r3 PATWater VolumeOfLiquid
+    l r4 PATWater Volume
+    div r3 r3 r4
+    slt r3 r3 LiquidFillPercentage
+    l r4 PATCoolant Pressure
+    sge r4 r4 MinCoolantPressure
+
+    and r0 r0 r1
+    and r0 r0 r2
+    and r0 r0 r3
+    and r0 r0 r4
+
+    l r1 db Setting
+    snez r2 r1 # Subtract one from timer until it is zero
+    sub r1 r1 r2
+    select r1 r0 CycleLength r1
+    s db Setting r1
+
+	s SteamFiltration Mode r1
+    s CoolantVP On r1
+
+	filterCheck:
+	ls r0 SteamFiltration 0 Quantity
+	ls r1 SteamFiltration 1 Quantity
+	min r0 r0 r1
+    seqz r0 r0
+    l r1 WarningLight On
+    xor r2 r0 r1
+    and r0 r0 r2
+    s WarningLight On r0
+
+j start

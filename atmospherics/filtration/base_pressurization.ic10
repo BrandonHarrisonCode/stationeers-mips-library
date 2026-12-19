@@ -20,6 +20,7 @@ s ActiveVent Mode Vent.Inward
 s ActiveVent PressureInternal VentPressureInternal
 s ActiveVent On 0
 
+move DialSetting MaxOutputPressure
 initdial:
 bdns Dial start
 s Dial Mode MaxOutputPressure
@@ -36,6 +37,7 @@ start:
 	l InputPressure db PressureInput
 	l OutputPressure db PressureOutput
 	l InputTemperature db TemperatureInput
+	brdns Dial 2
 	l DialSetting Dial Setting
 	snez InputRatio InputRatio
 	slt OutputPressure OutputPressure DialSetting

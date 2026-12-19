@@ -1,6 +1,8 @@
 ### Coolant Intake
 # This program controls any regular or large powered vent by using a gas sensor to detect the external temperature.
 
+define NameHash HASH("Coolant Active Vent") # The standardized name of the vent(s) to control
+
 define MaxExternalTemp 425 # 425K = 151C
 define MaxInternalVolume 5000 # L
 define InternalTemperature 293 # 20C = 293K
@@ -13,9 +15,10 @@ alias EvaporationChamber d3
 alias ExternalTemp r15
 alias TankVolume r14
 
-define Inward 1
 init:
-sbn HASH("StructureActiveVent") HASH("Coolant Active Vent") Mode Vent.Inward
+sbn HASH("StructureActiveVent") NameHash Mode Vent.Inward
+sbn HASH("StructurePoweredVent") NameHash Mode Vent.Inward
+sbn HASH("StructurePoweredVentLarge") NameHash Mode Vent.Inward
 s EvaporationChamber Setting 0
 start:
 	yield
@@ -24,7 +27,9 @@ start:
 	slt r0 ExternalTemp MaxExternalTemp
 	slt r1 TankVolume MaxInternalVolume
 	and r0 r0 r1
-	sbn HASH("StructureActiveVent") HASH("Coolant Active Vent") On r0
+	sbn HASH("StructureActiveVent") NameHash On r0
+	sbn HASH("StructurePoweredVent") NameHash On r0
+	sbn HASH("StructurePoweredVentLarge") NameHash On r0
 
 	l r0 InternalGasSensor Temperature 
 	sgt r0 r0 InternalTemperature

@@ -1,5 +1,3 @@
-alias DTPoweredVent d0
-alias NTPoweredVent d1
 alias DTTank d2
 alias NTTank d3
 alias StirlingInputVP d4
@@ -19,40 +17,54 @@ alias StirlingInputPower r12
 alias DTVentPower r11
 alias NTVentPower r10
 
+define VentHash HASH("StructurePoweredVentLarge")
+define DTName HASH("Daytime Powered Vent Large")
+define NTName HASH("Nighttime Powered Vent Large")
+
 init:
-s DTPoweredVent Mode Vent.Inward
-s DTPoweredVent On 0 # Don't input more air if setup fails
-s DTPoweredVent Lock 0
+sbn VentHash DTName Mode Vent.Inward
+sbn VentHash DTName On 0
+sbn VentHash DTName Lock 0
 
-s NTPoweredVent Mode Vent.Inward
-s NTPoweredVent On 0 # Don't input more air if setup fails
-s NTPoweredVent Lock 0
-
-l r0 StirlingInputVP Maximum
-s StirlingInputVP Setting r0
-s StirlingInputVP On 1
-s StirlingInputVP Lock 0
+sbn VentHash NTName Mode Vent.Inward
+sbn VentHash NTName On 0
+sbn VentHash NTName Lock 0
 
 s $CF3B On 1 # SE Input PA
 s $CF3B Lock 1 # SE Input PA
 
 s $CC6D Mode InputPressureMax
 
-s $C979 Mode DisplayMode.Kelvin
-s $C97E Mode DisplayMode.Kelvin
-s $C9A4 Mode DisplayMode.Kelvin
-s $C9A6 Mode DisplayMode.Kelvin
-
 start:
     yield
     seDisplay:
-    # SE1 $B097
-    l r0 $B097 Pressure
+    l r0 $B097 Pressure # SE1
     l r1 $B097 Temperature
     s $C976 Setting r0
     s $C979 Setting r1
     l r1 $B097 On
     s $C972 On r1
+
+    l r0 $17B50 Pressure # SE2
+    l r1 $17B50 Temperature
+    s $C97D Setting r0
+    s $C97E Setting r1
+    l r1 $17B50 On
+    s $C97F On r1
+
+    l r0 $1DBB5 Pressure # SE3
+    l r1 $1DBB5 Temperature
+    s $C9A3 Setting r0
+    s $C9A4 Setting r1
+    l r1 $1DBB5 On
+    s $C9A7 On r1
+
+    l r0 $1DBCB Pressure # SE4
+    l r1 $1DBCB Temperature
+    s $C9A5 Setting r0
+    s $C9A6 Setting r1
+    l r1 $1DBCB On
+    s $C9A8 On r1
 
     inputControl:
     l r0 $CF3B Pressure # SE Input PA
@@ -76,7 +88,7 @@ start:
     sgt r1 ExternalTemperature r1
     s $CBC4 On r1 # DT tank temperature LED
     and DTVentPower r0 r1
-    l r0 DTPoweredVent On
+    lbn r0 VentHash DTName On Average
     s $CBC6 On r0 # DT overall status LED
 
     nighttimeControl:
@@ -94,7 +106,7 @@ start:
     slt r1 ExternalTemperature r1
     s $CBC5 On r1 # NT tank temperature LED
     and NTVentPower r0 r1
-    l r0 NTPoweredVent On
+    lbn r0 VentHash NTName On Average
     s $CBC7 On r0 # DT overall status LED
 
     checkShutdown:
@@ -105,14 +117,12 @@ start:
     bnez r1 shutdown # If breaker is open, initiate shutdown
 
     write:
-    s DTPoweredVent On DTVentPower
-    s NTPoweredVent On NTVentPower
-    s StirlingInputVP On StirlingInputPower
+    sbn VentHash DTName On DTVentPower
+    sbn VentHash NTName On NTVentPower
 j start
 
 shutdown:
-s DTPoweredVent On 0 # Stop inputting air
-s NTPoweredVent On 0 # Stop inputting air
-s StirlingInputVP On 0
+sbn VentHash DTName On 0
+sbn VentHash NTName On 0
 sb HASH("StructureStirlingEngine") On 0
 j start
