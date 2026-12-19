@@ -1,0 +1,40 @@
+alias Centrifuge d0
+alias input r0
+alias output r1
+alias fullUnload r4
+
+define Capacity 400
+define MinimumOutput 1
+
+move fullUnload 0
+
+start:
+yield
+ls input Centrifuge 0 Occupied
+l output Centrifuge Reagents
+
+bge output Capacity full
+bgtz fullUnload unload
+beqz input idle
+s Centrifuge Open 0
+s Centrifuge On 1
+j start
+
+idle:
+s Centrifuge On 0
+blt output MinimumOutput close
+s Centrifuge Open 1
+j start
+
+full:
+move fullUnload 1
+unload:
+s Centrifuge On 0
+blt output MinimumOutput close
+s Centrifuge Open 1
+j start
+
+close:
+move fullUnload 0
+s Centrifuge Open 0
+j start

@@ -1,0 +1,106 @@
+alias phase r15
+alias rpm r14
+alias previousRpm r13
+alias input r12
+alias output r11
+alias stress r10
+alias throttle r9
+alias target r8
+alias delta r7
+alias fullUnload r6
+
+define Capacity 3000
+define MinimumOutput 1
+define StressLimit 80
+define StressRecovery 40
+define SafetyMargin 0.75
+define DeadbandFraction 0.1
+define ThrottleStep 10
+
+move phase 0
+move fullUnload 0
+l previousRpm db Rpm
+
+start:
+yield
+l rpm db Rpm
+ls input db 0 Occupied
+l output db Reagents
+l stress db Stress
+
+bge output Capacity full
+bgtz fullUnload braking
+beqz input braking
+s db Open 0
+beq phase 3 stressHold
+bge stress StressLimit enterStressHold
+move target 1
+j regulate
+
+full:
+move fullUnload 1
+braking:
+s db CombustionLimiter 0
+blez rpm open
+beq phase 3 stressHold
+bge stress StressLimit enterStressHold
+move target -1
+j regulate
+
+open:
+s db Throttle 0
+s db CombustionLimiter 0
+blt output MinimumOutput closed
+s db Open 1
+j remember
+
+closed:
+s db Open 0
+move fullUnload 0
+j remember
+
+enterStressHold:
+move phase 3
+stressHold:
+s db CombustionLimiter 0
+blez rpm stressAtRest
+ble stress StressRecovery stressRecovered
+move target 0
+j regulate
+
+stressAtRest:
+s db Throttle 0
+ble stress StressRecovery stressRecovered
+j remember
+
+stressRecovered:
+move phase 0
+j remember
+
+regulate:
+add r0 rpm 500
+div r0 1000 r0
+min r0 r0 1.25
+mul r0 r0 SafetyMargin
+mul r1 r0 DeadbandFraction
+mul target target r0
+sub delta rpm previousRpm
+sub r0 target delta
+l throttle db Throttle
+bgt r0 r1 increase
+sub r1 0 r1
+blt r0 r1 decrease
+j remember
+increase:
+add throttle throttle ThrottleStep
+min throttle throttle 100
+j setThrottle
+decrease:
+sub throttle throttle ThrottleStep
+max throttle throttle 0
+setThrottle:
+s db Throttle throttle
+
+remember:
+move previousRpm rpm
+j start

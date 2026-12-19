@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./combustion.icsim",
+  "cases": [
+    {
+      "name": "stays idle without ore",
+      "focusProgram": "combustion",
+      "maxTicks": 5,
+      "expect": [
+        { "always": "device(\"centrifuge\").Throttle == 0" },
+        { "always": "device(\"centrifuge\").Open == 0" },
+        { "always": "device(\"centrifuge\").On == 1" }
+      ]
+    },
+    {
+      "name": "starts on input and waits for zero rpm before ejecting",
+      "focusProgram": "combustion",
+      "maxTicks": 12,
+      "initial": { "device(\"centrifuge\").slot[0].Occupied": 1 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").slot[0].Occupied": 0, "device(\"centrifuge\").Reagents": 100, "device(\"centrifuge\").Rpm": 50 } },
+        { "tick": 7, "set": { "device(\"centrifuge\").Rpm": 0 } },
+        { "tick": 9, "set": { "device(\"centrifuge\").Reagents": 0 } }
+      ],
+      "expect": [
+        { "eventually": "device(\"centrifuge\").Throttle > 0", "withinTicks": 3 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 1, "atTick": 8 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 0, "atTick": 10 },
+        { "always": "device(\"centrifuge\").On == 1" }
+      ]
+    },
+    {
+      "name": "resumes acceleration if input arrives while braking",
+      "focusProgram": "combustion",
+      "maxTicks": 7,
+      "initial": { "device(\"centrifuge\").slot[0].Occupied": 1 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").slot[0].Occupied": 0, "device(\"centrifuge\").Reagents": 100, "device(\"centrifuge\").Rpm": 50 } },
+        { "tick": 4, "set": { "device(\"centrifuge\").slot[0].Occupied": 1 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 10, "atTick": 4 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 20, "atTick": 5 },
+        { "always": "device(\"centrifuge\").Open == 0" }
+      ]
+    },
+    {
+      "name": "waits for ejection to finish before starting remaining input",
+      "focusProgram": "combustion",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"centrifuge\").slot[0].Occupied": 1,
+        "device(\"centrifuge\").Reagents": 3000
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").Reagents": 2999 } },
+        { "tick": 4, "set": { "device(\"centrifuge\").Reagents": 0 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Open", "expected": 1, "atTick": 3 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 0, "atTick": 3 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 0, "atTick": 5 },
+        { "eventually": "device(\"centrifuge\").Throttle > 0", "withinTicks": 7 }
+      ]
+    },
+    {
+      "name": "resumes processing when input arrives during non-full ejection",
+      "focusProgram": "combustion",
+      "maxTicks": 5,
+      "initial": { "device(\"centrifuge\").Reagents": 10 },
+      "timeline": [
+        { "tick": 2, "set": { "device(\"centrifuge\").slot[0].Occupied": 1 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Open", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 0, "atTick": 3 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 10, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "does not open for sub-gram residue at rest",
+      "focusProgram": "combustion",
+      "maxTicks": 5,
+      "initial": { "device(\"centrifuge\").Reagents": 0.9 },
+      "expect": [
+        { "always": "device(\"centrifuge\").Open == 0" },
+        { "always": "device(\"centrifuge\").Throttle == 0" }
+      ]
+    },
+    {
+      "name": "retains sub-gram residue and starts again when input arrives",
+      "focusProgram": "combustion",
+      "maxTicks": 10,
+      "initial": { "device(\"centrifuge\").Reagents": 1 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").Reagents": 0.9 } },
+        { "tick": 6, "set": { "device(\"centrifuge\").slot[0].Occupied": 1 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Open", "expected": 1, "atTick": 3 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 0, "atTick": 5 },
+        { "eventually": "device(\"centrifuge\").Throttle > 0", "withinTicks": 9 }
+      ]
+    },
+    {
+      "name": "reduces throttle when acceleration exceeds the target",
+      "focusProgram": "combustion",
+      "maxTicks": 5,
+      "initial": { "device(\"centrifuge\").slot[0].Occupied": 1 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").Rpm": 10 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 20, "atTick": 3 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 10, "atTick": 4 }
+      ]
+    },
+    {
+      "name": "raises throttle when slowing faster than the target",
+      "focusProgram": "combustion",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"centrifuge\").Rpm": 100,
+        "device(\"centrifuge\").Throttle": 50
+      },
+      "timeline": [
+        { "tick": 2, "set": { "device(\"centrifuge\").Rpm": 90 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 40, "atTick": 2 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 50, "atTick": 3 },
+        { "always": "device(\"centrifuge\").Open == 0" }
+      ]
+    },
+    {
+      "name": "keeps throttle off at rest until stress recovers",
+      "focusProgram": "combustion",
+      "maxTicks": 7,
+      "initial": {
+        "device(\"centrifuge\").slot[0].Occupied": 1,
+        "device(\"centrifuge\").Rpm": 0,
+        "device(\"centrifuge\").Stress": 85,
+        "device(\"centrifuge\").Throttle": 90
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").Stress": 40 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 0, "atTick": 4 },
+        { "eventually": "device(\"centrifuge\").Throttle > 0", "withinTicks": 6 }
+      ]
+    },
+    {
+      "name": "retains the stress hold after stopping with no input",
+      "focusProgram": "combustion",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"centrifuge\").Rpm": 100,
+        "device(\"centrifuge\").Stress": 85,
+        "device(\"centrifuge\").Throttle": 50
+      },
+      "timeline": [
+        { "tick": 2, "set": { "device(\"centrifuge\").Rpm": 0, "device(\"centrifuge\").Stress": 60 } },
+        { "tick": 3, "set": { "device(\"centrifuge\").slot[0].Occupied": 1 } },
+        { "tick": 5, "set": { "device(\"centrifuge\").Stress": 40 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 0, "atTick": 6 },
+        { "eventually": "device(\"centrifuge\").Throttle > 0", "withinTicks": 8 }
+      ]
+    },
+    {
+      "name": "attempts to hold speed when stressed before resuming braking",
+      "focusProgram": "combustion",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"centrifuge\").Rpm": 100,
+        "device(\"centrifuge\").Stress": 85,
+        "device(\"centrifuge\").Throttle": 50
+      },
+      "timeline": [
+        { "tick": 2, "set": { "device(\"centrifuge\").Rpm": 101 } },
+        { "tick": 4, "set": { "device(\"centrifuge\").Stress": 40 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 50, "atTick": 1 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 40, "atTick": 3 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 40, "atTick": 5 },
+        { "expression": "device(\"centrifuge\").Throttle", "expected": 30, "atTick": 6 },
+        { "always": "device(\"centrifuge\").Open == 0" }
+      ]
+    },
+    {
+      "name": "brakes at capacity even when input remains",
+      "focusProgram": "combustion",
+      "maxTicks": 8,
+      "initial": { "device(\"centrifuge\").slot[0].Occupied": 1 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").Reagents": 3000, "device(\"centrifuge\").Rpm": 50 } },
+        { "tick": 5, "set": { "device(\"centrifuge\").Rpm": 0 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Open", "expected": 0, "atTick": 4 },
+        { "eventually": "device(\"centrifuge\").Open == 1", "withinTicks": 7 }
+      ]
+    }
+  ]
+}

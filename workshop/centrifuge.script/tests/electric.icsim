@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "electric", "path": "../electric.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d0": "centrifuge" } },
+      "programId": "electric"
+    },
+    {
+      "id": "centrifuge",
+      "prefab": "StructureCentrifuge",
+      "connections": { "2": "data", "3": "data" },
+      "fields": { "On": 0, "Open": 0, "Reagents": 0 },
+      "slots": { "0": { "Occupied": 0, "Quantity": 0 } }
+    }
+  ]
+}

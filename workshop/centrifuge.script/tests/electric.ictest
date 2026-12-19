@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./electric.icsim",
+  "cases": [
+    {
+      "name": "stays idle until input arrives",
+      "focusProgram": "electric",
+      "maxTicks": 5,
+      "expect": [
+        { "always": "device(\"centrifuge\").On == 0" },
+        { "always": "device(\"centrifuge\").Open == 0" }
+      ]
+    },
+    {
+      "name": "resumes processing when input arrives during unloading",
+      "focusProgram": "electric",
+      "maxTicks": 11,
+      "initial": {
+        "device(\"centrifuge\").slot[0].Occupied": 1,
+        "device(\"centrifuge\").slot[0].Quantity": 3
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").slot[0].Occupied": 0, "device(\"centrifuge\").slot[0].Quantity": 0, "device(\"centrifuge\").Reagents": 50 } },
+        { "tick": 4, "set": { "device(\"centrifuge\").slot[0].Occupied": 1 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"centrifuge\").On", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"centrifuge\").On", "expected": 1, "atTick": 5 }
+      ]
+    },
+    {
+      "name": "stops without opening when only sub-gram residue remains",
+      "focusProgram": "electric",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"centrifuge\").On": 1,
+        "device(\"centrifuge\").Reagents": 0.9
+      },
+      "expect": [
+        { "eventually": "device(\"centrifuge\").On == 0", "withinTicks": 3 },
+        { "always": "device(\"centrifuge\").Open == 0" }
+      ]
+    },
+    {
+      "name": "retains sub-gram residue and starts again when input arrives",
+      "focusProgram": "electric",
+      "maxTicks": 9,
+      "initial": { "device(\"centrifuge\").Reagents": 1 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").Reagents": 0.9 } },
+        { "tick": 6, "set": { "device(\"centrifuge\").slot[0].Occupied": 1 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").Open", "expected": 1, "atTick": 3 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"centrifuge\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"centrifuge\").On", "expected": 1, "atTick": 8 }
+      ]
+    },
+    {
+      "name": "finishes unloading a full centrifuge before processing input",
+      "focusProgram": "electric",
+      "maxTicks": 9,
+      "initial": {
+        "device(\"centrifuge\").On": 1,
+        "device(\"centrifuge\").slot[0].Occupied": 1,
+        "device(\"centrifuge\").Reagents": 400
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"centrifuge\").Reagents": 399 } },
+        { "tick": 5, "set": { "device(\"centrifuge\").Reagents": 0.9 } }
+      ],
+      "expect": [
+        { "expression": "device(\"centrifuge\").On", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"centrifuge\").Open", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"centrifuge\").On", "expected": 1, "atTick": 7 }
+      ]
+    },
+    {
+      "name": "unloads at capacity even with input remaining",
+      "focusProgram": "electric",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"centrifuge\").On": 1,
+        "device(\"centrifuge\").Reagents": 400,
+        "device(\"centrifuge\").slot[0].Occupied": 1
+      },
+      "expect": [
+        { "eventually": "device(\"centrifuge\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"centrifuge\").Open == 1", "withinTicks": 3 }
+      ]
+    }
+  ]
+}

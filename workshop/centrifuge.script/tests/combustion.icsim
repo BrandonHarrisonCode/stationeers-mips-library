@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "combustion", "path": "../combustion.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "centrifuge",
+      "prefab": "StructureCombustionCentrifuge",
+      "connections": { "2": "data", "3": "data" },
+      "fields": {
+        "On": 1,
+        "Open": 0,
+        "Rpm": 0,
+        "Stress": 0,
+        "Throttle": 0,
+        "CombustionLimiter": 0,
+        "Reagents": 0
+      },
+      "slots": { "0": { "Occupied": 0, "Quantity": 0 } },
+      "programId": "combustion"
+    }
+  ]
+}
