@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "main-program", "path": "../thermostat.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "cooler-pinned-data", "kind": "cable", "cableRole": "powerAndData" },
+    { "id": "heater-pinned-data", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "cooler-pinned-ic",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "cooler-pinned-data", "1": "cooler-pinned-data" },
+      "ic": { "pins": { "d0": "sensor-1", "d1": "pinned-cooler" } },
+      "programId": "main-program"
+    },
+    {
+      "id": "sensor-1",
+      "prefab": "StructureGasSensor",
+      "connections": { "0": "cooler-pinned-data" },
+      "fields": { "Temperature": 300 }
+    },
+    {
+      "id": "pinned-cooler",
+      "prefab": "StructureWallCooler",
+      "connections": { "1": "cooler-pinned-data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "ignored-cooler",
+      "prefab": "StructureWallCooler",
+      "name": "Thermostat Cooler",
+      "connections": { "1": "cooler-pinned-data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "named-heater",
+      "prefab": "StructureWallHeater",
+      "name": "Thermostat Heater",
+      "connections": { "0": "cooler-pinned-data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "heater-pinned-ic",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "heater-pinned-data", "1": "heater-pinned-data" },
+      "ic": { "pins": { "d0": "sensor-2", "d2": "pinned-heater" } },
+      "programId": "main-program"
+    },
+    {
+      "id": "sensor-2",
+      "prefab": "StructureGasSensor",
+      "connections": { "0": "heater-pinned-data" },
+      "fields": { "Temperature": 300 }
+    },
+    {
+      "id": "pinned-heater",
+      "prefab": "StructureWallHeater",
+      "connections": { "0": "heater-pinned-data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "ignored-heater",
+      "prefab": "StructureWallHeater",
+      "name": "Thermostat Heater",
+      "connections": { "0": "heater-pinned-data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "named-cooler",
+      "prefab": "StructureWallCooler",
+      "name": "Thermostat Cooler",
+      "connections": { "1": "heater-pinned-data" },
+      "fields": { "On": 0 }
+    }
+  ]
+}

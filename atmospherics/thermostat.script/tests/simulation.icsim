@@ -73,6 +73,27 @@
       }
     },
     {
+      "id": "named-cooler",
+      "prefab": "StructureWallCooler",
+      "name": "Thermostat Cooler",
+      "connections": { "0": "cooler-pipe", "1": "data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "named-water-cooler",
+      "prefab": "StructureWaterWallCooler",
+      "name": "Thermostat Cooler",
+      "connections": { "1": "data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "named-heater",
+      "prefab": "StructureWallHeater",
+      "name": "Thermostat Heater",
+      "connections": { "0": "data" },
+      "fields": { "On": 0 }
+    },
+    {
       "id": "dial",
       "prefab": "StructureLogicDial",
       "name": "Setpoint Dial",

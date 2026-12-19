@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-mixed.icsim",
+  "seed": 1,
+  "cases": [
+    {
+      "name": "each pin independently overrides only its own named devices",
+      "focusProgram": "main-program",
+      "maxTicks": 7,
+      "maxOperations": 100000,
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"sensor-1\").Temperature": 290,
+            "device(\"sensor-2\").Temperature": 290
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"pinned-cooler\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"named-cooler\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"pinned-heater\").On", "expected": 1, "atTick": 5 },
+        { "expression": "device(\"named-heater\").On", "expected": 1, "atTick": 5 },
+        { "always": "device(\"ignored-cooler\").On == 0" },
+        { "always": "device(\"ignored-heater\").On == 0" }
+      ]
+    }
+  ]
+}

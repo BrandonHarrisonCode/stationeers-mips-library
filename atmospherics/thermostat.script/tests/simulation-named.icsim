@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "main-program", "path": "../thermostat.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" },
+    { "id": "cooler-pipe", "kind": "gas" },
+    { "id": "water-pipe", "kind": "liquid" }
+  ],
+  "devices": [
+    {
+      "id": "thermostat-ic",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d0": "gas-sensor", "d3": "dial" } },
+      "programId": "main-program"
+    },
+    {
+      "id": "gas-sensor",
+      "prefab": "StructureGasSensor",
+      "connections": { "0": "data" },
+      "fields": { "Temperature": 300 }
+    },
+    {
+      "id": "dial",
+      "prefab": "StructureLogicDial",
+      "connections": { "0": "data" },
+      "fields": { "Mode": 50, "Setting": 22 }
+    },
+    {
+      "id": "cooler-1",
+      "prefab": "StructureWallCooler",
+      "name": "Thermostat Cooler",
+      "connections": { "0": "cooler-pipe", "1": "data" },
+      "fields": { "On": 0, "Lock": 0 }
+    },
+    {
+      "id": "cooler-2",
+      "prefab": "StructureWallCooler",
+      "name": "Thermostat Cooler",
+      "connections": { "0": "cooler-pipe", "1": "data" },
+      "fields": { "On": 0, "Lock": 1 }
+    },
+    {
+      "id": "water-cooler",
+      "prefab": "StructureWaterWallCooler",
+      "name": "Thermostat Cooler",
+      "connections": { "0": "water-pipe", "1": "data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "heater-1",
+      "prefab": "StructureWallHeater",
+      "name": "Thermostat Heater",
+      "connections": { "0": "data" },
+      "fields": { "On": 0, "Lock": 0 }
+    },
+    {
+      "id": "heater-2",
+      "prefab": "StructureWallHeater",
+      "name": "Thermostat Heater",
+      "connections": { "0": "data" },
+      "fields": { "On": 0, "Lock": 1 }
+    },
+    {
+      "id": "other-cooler",
+      "prefab": "StructureWallCooler",
+      "name": "Other Cooler",
+      "connections": { "0": "cooler-pipe", "1": "data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "other-heater",
+      "prefab": "StructureWallHeater",
+      "name": "Other Heater",
+      "connections": { "0": "data" },
+      "fields": { "On": 0 }
+    }
+  ]
+}

@@ -13,6 +13,8 @@ define DefaultMaxTemp 298.15 # Kelvin
 define DialMaxTemp 50 # Celsius
 define DialTempOffset 2
 define KelvinOffset 273.15
+define CoolerName HASH("Thermostat Cooler")
+define HeaterName HASH("Thermostat Heater")
 
 init:
 move maxTemp DefaultMaxTemp
@@ -37,7 +39,7 @@ start:
     setTemp:
     l actualTemp GasSensor Temperature
 
-    bdns Cooler heater
+    bdns Cooler namedCooler
     cooler:
     sge r0 actualTemp maxTemp
     sgt r1 actualTemp desiredTemp
@@ -45,13 +47,36 @@ start:
     and r1 r1 r2
     or r0 r0 r1
     s Cooler On r0
+    j heater
 
-    bdns Heater start
+    namedCooler:
+    bge actualTemp maxTemp namedCoolerOn
+    bgt actualTemp desiredTemp heater
+    move r0 0
+    j setNamedCooler
+    namedCoolerOn:
+    move r0 1
+    setNamedCooler:
+    sbn HASH("StructureWallCooler") CoolerName On r0
+    sbn HASH("StructureWaterWallCooler") CoolerName On r0
+
     heater:
+    bdns Heater namedHeater
     sle r0 actualTemp minTemp
     slt r1 actualTemp desiredTemp
     l r2 Heater On
     and r1 r1 r2
     or r0 r0 r1
     s Heater On r0
+    j start
+
+    namedHeater:
+    ble actualTemp minTemp namedHeaterOn
+    blt actualTemp desiredTemp start
+    move r0 0
+    j setNamedHeater
+    namedHeaterOn:
+    move r0 1
+    setNamedHeater:
+    sbn HASH("StructureWallHeater") HeaterName On r0
 j start

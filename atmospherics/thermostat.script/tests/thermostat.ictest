@@ -4,6 +4,26 @@
   "seed": 1,
   "cases": [
     {
+      "name": "pins override matching named devices",
+      "focusProgram": "main-program",
+      "maxTicks": 7,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"gas-sensor\").Temperature": 300,
+        "device(\"dial\").Setting": 22
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"gas-sensor\").Temperature": 290 } }
+      ],
+      "expect": [
+        { "expression": "device(\"cooler\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"heater\").On", "expected": 1, "atTick": 5 },
+        { "always": "device(\"named-cooler\").On == 0" },
+        { "always": "device(\"named-water-cooler\").On == 0" },
+        { "always": "device(\"named-heater\").On == 0" }
+      ]
+    },
+    {
       "name": "leaves actuator lock settings unchanged",
       "focusProgram": "main-program",
       "maxTicks": 5,

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-named.icsim",
+  "seed": 1,
+  "cases": [
+    {
+      "name": "all named coolers follow the cooling thresholds",
+      "focusProgram": "main-program",
+      "maxTicks": 10,
+      "maxOperations": 100000,
+      "initial": { "device(\"gas-sensor\").Temperature": 297.15 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"gas-sensor\").Temperature": 296.15 } },
+        { "tick": 5, "set": { "device(\"gas-sensor\").Temperature": 295.15 } },
+        { "tick": 7, "set": { "device(\"gas-sensor\").Temperature": 296.15 } }
+      ],
+      "expect": [
+        { "expression": "device(\"cooler-1\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"cooler-2\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"water-cooler\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"cooler-1\").On", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"cooler-2\").On", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"water-cooler\").On", "expected": 0, "atTick": 8 },
+        { "always": "device(\"other-cooler\").On == 0" },
+        { "always": "device(\"cooler-1\").Lock == 0" },
+        { "always": "device(\"cooler-2\").Lock == 1" }
+      ]
+    },
+    {
+      "name": "all named heaters follow the heating thresholds",
+      "focusProgram": "main-program",
+      "maxTicks": 10,
+      "maxOperations": 100000,
+      "initial": { "device(\"gas-sensor\").Temperature": 293.15 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"gas-sensor\").Temperature": 294.15 } },
+        { "tick": 5, "set": { "device(\"gas-sensor\").Temperature": 295.15 } },
+        { "tick": 7, "set": { "device(\"gas-sensor\").Temperature": 294.15 } }
+      ],
+      "expect": [
+        { "expression": "device(\"heater-1\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"heater-2\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"heater-1\").On", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"heater-2\").On", "expected": 0, "atTick": 8 },
+        { "always": "device(\"other-heater\").On == 0" },
+        { "always": "device(\"heater-1\").Lock == 0" },
+        { "always": "device(\"heater-2\").Lock == 1" }
+      ]
+    },
+    {
+      "name": "named devices retain individual states within their deadbands",
+      "focusProgram": "main-program",
+      "maxTicks": 5,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"gas-sensor\").Temperature": 296.15,
+        "device(\"cooler-1\").On": 1,
+        "device(\"cooler-2\").On": 0,
+        "device(\"water-cooler\").On": 0
+      },
+      "timeline": [
+        { "tick": 2, "set": { "device(\"gas-sensor\").Temperature": 294.15, "device(\"heater-1\").On": 1 } }
+      ],
+      "expect": [
+        { "expression": "device(\"cooler-1\").On", "expected": 1, "atTick": 1 },
+        { "expression": "device(\"cooler-2\").On", "expected": 0, "atTick": 1 },
+        { "expression": "device(\"water-cooler\").On", "expected": 0, "atTick": 1 },
+        { "expression": "device(\"heater-1\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"heater-2\").On", "expected": 0, "atTick": 4 }
+      ]
+    }
+  ]
+}
