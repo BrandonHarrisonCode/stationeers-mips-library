@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "grow-light", "path": "../grow_light.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" },
+    { "id": "isolated", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "programId": "grow-light",
+      "fields": { "Setting": 0 }
+    },
+    {
+      "id": "grow-light-1",
+      "prefab": "StructureGrowLight",
+      "name": "First Grow Light",
+      "connections": { "0": "data", "1": "data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "grow-light-2",
+      "prefab": "StructureGrowLight",
+      "name": "Second Grow Light",
+      "connections": { "0": "data", "1": "data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "isolated-grow-light",
+      "prefab": "StructureGrowLight",
+      "connections": { "0": "isolated", "1": "isolated" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "wall-light",
+      "prefab": "StructureWallLight",
+      "connections": { "0": "data" },
+      "fields": { "On": 0 }
+    }
+  ]
+}

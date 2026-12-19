@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "cases": [
+    {
+      "name": "starts connected grow lights without affecting other devices",
+      "focusProgram": "grow-light",
+      "maxTicks": 4,
+      "expect": [
+        { "eventually": "device(\"grow-light-1\").On == 1", "withinTicks": 2 },
+        { "eventually": "device(\"grow-light-2\").On == 1", "withinTicks": 2 },
+        { "always": "device(\"isolated-grow-light\").On == 0" },
+        { "always": "device(\"wall-light\").On == 0" }
+      ]
+    },
+    {
+      "name": "turns lights off at the end of the light period",
+      "focusProgram": "grow-light",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"controller\").Setting": 1499,
+        "device(\"grow-light-2\").On": 1,
+        "device(\"wall-light\").On": 1
+      },
+      "expect": [
+        { "expression": "device(\"grow-light-1\").On", "expected": 1, "atTick": 1 },
+        { "expression": "device(\"controller\").Setting", "expected": 1500, "atTick": 1 },
+        { "expression": "device(\"grow-light-1\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"grow-light-2\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"wall-light\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 1501, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "wraps the saved counter and starts the next light period",
+      "focusProgram": "grow-light",
+      "maxTicks": 4,
+      "initial": { "device(\"controller\").Setting": 2399 },
+      "expect": [
+        { "expression": "device(\"grow-light-1\").On", "expected": 0, "atTick": 1 },
+        { "expression": "device(\"controller\").Setting", "expected": 2400, "atTick": 1 },
+        { "expression": "device(\"grow-light-1\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"grow-light-2\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 1, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "resumes from an out-of-range fractional setting after restart",
+      "focusProgram": "grow-light",
+      "maxTicks": 3,
+      "initial": { "device(\"controller\").Setting": 6299.5 },
+      "expect": [
+        { "expression": "device(\"grow-light-1\").On", "expected": 1, "atTick": 1 },
+        { "expression": "device(\"controller\").Setting", "expected": 1500.5, "atTick": 1 },
+        { "expression": "device(\"grow-light-1\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 1501.5, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "resumes from a negative setting after restart",
+      "focusProgram": "grow-light",
+      "maxTicks": 3,
+      "initial": {
+        "device(\"controller\").Setting": -1,
+        "device(\"grow-light-1\").On": 1
+      },
+      "expect": [
+        { "expression": "device(\"grow-light-1\").On", "expected": 0, "atTick": 1 },
+        { "expression": "device(\"controller\").Setting", "expected": 2400, "atTick": 1 },
+        { "expression": "device(\"grow-light-1\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 1, "atTick": 2 }
+      ]
+    }
+  ]
+}
