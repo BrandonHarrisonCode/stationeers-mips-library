@@ -1,0 +1,59 @@
+# IC10 development
+
+## Script package layout
+
+Put each new or migrated logical script in its own directory ending in `.script`,
+under the appropriate organizational directory. For example:
+
+```text
+atmospherics/thermostat.script/
+├── README.md
+├── thermostat.ic10
+└── tests/
+    ├── simulation.icsim
+    └── thermostat.ictest
+```
+
+Keep the package's top-level IC10 programs directly in the `.script` directory.
+Keep its Stationeers Toolkit simulation fixtures (`.icsim`) and test suites
+(`.ictest`) directly under `tests/`.
+
+The package `README.md` must explain:
+
+- what the script does;
+- the in-game hardware connections and setup needed to use it;
+- how to operate it in human-readable terms; and
+- how to run its tests, what each test suite verifies, and which simulations
+  provide their hardware scenarios.
+
+One `.script` package may contain multiple related top-level IC10 programs.
+Create a separate package for an unrelated script.
+
+## Incremental adoption
+
+Existing scripts outside `.script` are not checked just because they are in the
+repository. When an IC10 program or test fixture is edited, or a new one is
+created, move it into a complete `.script` package in the same change. Changes
+to any file inside a `.script` package validate and test that package. Deleted
+legacy files do not trigger checks.
+
+The pre-commit hook finds changes relative to `HEAD`, including staged,
+unstaged, and untracked files. It runs `ic10 check` on each changed package and
+`ic10 test` on that package's `tests/` directory. The hook locates the
+Stationeers Toolkit CLI on `PATH` or in a VS Code extension directory. If it
+cannot find the CLI, set `STATIONEERS_IC10_CLI` to its executable path.
+
+Install prek and the Git hook with:
+
+```sh
+uv tool install prek
+prek install
+```
+
+Run the configured checks manually with `prek run`. To run one package's
+Toolkit checks directly:
+
+```sh
+ic10 check path/to/name.script
+ic10 test path/to/name.script/tests
+```

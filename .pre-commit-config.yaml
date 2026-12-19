@@ -1,0 +1,18 @@
+repos:
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: check-json
+        files: '\.(icsim|ictest)$'
+        types: [file]
+  - repo: local
+    hooks:
+      - id: changed-script-tests
+        name: Validate and test changed IC10 script packages
+        entry: bash tools/run-changed-ic10-tests.sh
+        language: system
+        pass_filenames: false
+        always_run: true
