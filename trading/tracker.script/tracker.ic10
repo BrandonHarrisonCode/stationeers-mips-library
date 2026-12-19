@@ -10,6 +10,7 @@ alias setWatts r10
 alias horizontalSearchDirection r9
 alias verticalSearchDirection r8
 alias newSignalStrength r7
+alias returnToVertical r6
 
 define HorizontalSearchStep 30
 define VerticalSearchStep 15
@@ -65,7 +66,9 @@ trackHorizontal:
     add r0 r0 r1
     s Dish Horizontal r0
 
-    jal evaluateTracking
+    move returnToVertical 0
+    j evaluateTracking
+    afterHorizontalEvaluation:
     beq r0 1 trackVertical # We have improved the signal horizontally, now track vertically
     mul horizontalSearchDirection horizontalSearchDirection -1 # We moved in the wrong direction
 j track
@@ -79,7 +82,9 @@ trackVertical:
     max r0 r0 5 # Clamp vertical to 5-90, the horizontal signal will never improve if vertical is 0
     s Dish Vertical r0
 
-    jal evaluateTracking
+    move returnToVertical 1
+    j evaluateTracking
+    afterVerticalEvaluation:
     beq r0 1 track # We have improved the signal vertically, now track horizontally
     mul verticalSearchDirection verticalSearchDirection -1 # We moved in the wrong direction
 j trackVertical
@@ -94,7 +99,8 @@ evaluateTracking:
     beq newSignalStrength -1 evaluateTracking # Wait for the signal to appear
     slt r0 newSignalStrength signalStrength # Is the new signal stronger than the old one. Use lt rather than le since if the signal didn't improve we either skipped past it perfectly or we are at the extremes of motion
     move signalStrength newSignalStrength
-j ra
+    beqz returnToVertical afterHorizontalEvaluation
+j afterVerticalEvaluation
 
 interrogate:
 s StatusLED Color 2 # Green

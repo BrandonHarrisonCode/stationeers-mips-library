@@ -124,6 +124,42 @@
       ]
     },
     {
+      "name": "resumes horizontal tracking when the vertical signal improves",
+      "focusProgram": "tracker",
+      "maxTicks": 17,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"dish\").SignalID": 42,
+        "device(\"dish\").SignalStrength": 20
+      },
+      "timeline": [
+        { "tick": 13, "set": { "device(\"dish\").SignalStrength": 10 } },
+        { "tick": 14, "set": { "device(\"dish\").SignalStrength": 5 } }
+      ],
+      "expect": [
+        { "expression": "device(\"dish\").Vertical", "expected": 17.5, "atTick": 14 },
+        { "expression": "device(\"status-led\").Color", "expected": 3, "atTick": 15 },
+        { "expression": "device(\"dish\").Vertical", "expected": 17.5, "atTick": 15 }
+      ]
+    },
+    {
+      "name": "reverses vertical direction when the signal does not improve",
+      "focusProgram": "tracker",
+      "maxTicks": 18,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"dish\").SignalID": 42,
+        "device(\"dish\").SignalStrength": 20
+      },
+      "timeline": [
+        { "tick": 13, "set": { "device(\"dish\").SignalStrength": 10 } }
+      ],
+      "expect": [
+        { "expression": "device(\"dish\").Vertical", "expected": 17.5, "atTick": 14 },
+        { "expression": "device(\"dish\").Vertical", "expected": 15, "atTick": 15 }
+      ]
+    },
+    {
       "name": "reverses horizontal direction when the signal does not improve",
       "focusProgram": "tracker",
       "maxTicks": 18,

@@ -7,9 +7,9 @@ housing's `Setting` after each successful interrogation.
 
 ## Setup
 
-Install `tracker.ic10` in a powered circuit housing. Connect a satellite dish
-and an LED to the housing's data network, and provide power to each device.
-Configure the housing pins:
+Build `tracker.ic10` as described below, then install the build output in a
+powered circuit housing. Connect a satellite dish and an LED to the housing's
+data network, and provide power to each device. Configure the housing pins:
 
 | Pin | Device |
 | --- | --- |
@@ -49,6 +49,16 @@ The script uses numeric equivalents for the game's `Color.*` constants because
 Stationeers Toolkit 0.5.2 rejects those enum names. Color names are retained as
 comments next to the instructions.
 
+The source exceeds the game's 128-line limit. Set Stationeers Toolkit's
+`ic10.build.optimization` setting to `compact` and build `tracker.ic10`, or run
+this command from the repository root:
+
+```sh
+ic10 build trading/tracker.script/tracker.ic10 -O compact --stdout --no-sidecars
+```
+
+Paste the resulting build output into the IC, rather than the documented source.
+
 ## Tests and simulation
 
 With the Stationeers Toolkit CLI available as `ic10`, run from the repository
@@ -72,4 +82,4 @@ an in-game trade.
 - selecting a reachable trader, starting interrogation, and counting success;
 - reporting insufficient configured power and a trader leaving during interrogation;
 - moving on both axes when signal tracking improves and reversing horizontal
-  direction when it does not.
+  or vertical direction when it does not.
