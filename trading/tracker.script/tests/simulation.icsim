@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    {
+      "id": "tracker",
+      "path": "../tracker.ic10",
+      "language": "ic10"
+    }
+  ],
+  "networks": [
+    {
+      "id": "data",
+      "kind": "cable",
+      "cableRole": "powerAndData"
+    }
+  ],
+  "devices": [
+    {
+      "id": "tracker-ic",
+      "prefab": "StructureCircuitHousing",
+      "connections": {
+        "0": "data",
+        "1": "data"
+      },
+      "ic": {
+        "pins": {
+          "d0": "dish",
+          "d1": "status-led"
+        }
+      },
+      "programId": "tracker"
+    },
+    {
+      "id": "dish",
+      "prefab": "StructureSatelliteDish",
+      "connections": {
+        "0": "data",
+        "1": "data"
+      },
+      "fields": {
+        "On": 0,
+        "Activate": 0,
+        "BestContactFilter": -1,
+        "Horizontal": 0,
+        "Vertical": 15,
+        "Idle": 1,
+        "InterrogationProgress": 0,
+        "MinimumWattsToContact": 100,
+        "WattsReachingContact": 0,
+        "Setting": 500,
+        "SignalID": -1,
+        "SignalStrength": 0
+      }
+    },
+    {
+      "id": "status-led",
+      "prefab": "StructureDiode",
+      "connections": {
+        "0": "data"
+      },
+      "fields": {
+        "On": 0,
+        "Color": 6
+      }
+    }
+  ]
+}

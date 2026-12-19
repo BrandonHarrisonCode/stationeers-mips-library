@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "seed": 1,
+  "cases": [
+    {
+      "name": "searches and advances the dish when no signal is found",
+      "focusProgram": "tracker",
+      "maxTicks": 18,
+      "maxOperations": 100000,
+      "expect": [
+        { "eventually": "device(\"dish\").On == 1", "withinTicks": 2 },
+        { "eventually": "device(\"status-led\").On == 1", "withinTicks": 2 },
+        { "always": "device(\"dish\").BestContactFilter == -1" },
+        { "eventually": "device(\"dish\").Horizontal == 30", "withinTicks": 16 },
+        { "always": "device(\"dish\").Activate == 0" }
+      ]
+    },
+    {
+      "name": "wraps the vertical search after a horizontal sweep",
+      "focusProgram": "tracker",
+      "maxTicks": 16,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"dish\").Horizontal": 350,
+        "device(\"dish\").Vertical": 85
+      },
+      "expect": [
+        { "eventually": "device(\"dish\").Horizontal == 380", "withinTicks": 15 },
+        { "eventually": "device(\"dish\").Vertical == 15", "withinTicks": 15 }
+      ]
+    },
+    {
+      "name": "does not track an already interrogated signal",
+      "focusProgram": "tracker",
+      "maxTicks": 18,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"dish\").SignalID": 42,
+        "device(\"dish\").SignalStrength": 20,
+        "device(\"dish\").InterrogationProgress": 1,
+        "device(\"dish\").WattsReachingContact": 150
+      },
+      "expect": [
+        { "always": "device(\"dish\").BestContactFilter == -1" },
+        { "always": "device(\"dish\").Activate == 0" },
+        { "eventually": "device(\"dish\").Horizontal == 30", "withinTicks": 16 }
+      ]
+    },
+    {
+      "name": "interrogates a reachable trader and counts success",
+      "focusProgram": "tracker",
+      "maxTicks": 24,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"dish\").SignalID": 42,
+        "device(\"dish\").SignalStrength": 20,
+        "device(\"dish\").WattsReachingContact": 150,
+        "device(\"tracker-ic\").Setting": 0
+      },
+      "timeline": [
+        { "tick": 18, "set": { "device(\"dish\").InterrogationProgress": 1 } }
+      ],
+      "expect": [
+        { "eventually": "device(\"dish\").BestContactFilter == 42", "withinTicks": 16 },
+        { "eventually": "device(\"status-led\").Color == 2", "withinTicks": 16 },
+        { "eventually": "device(\"dish\").Activate == 1", "withinTicks": 16 },
+        { "eventually": "device(\"status-led\").Color == 0", "withinTicks": 22 },
+        { "eventually": "device(\"tracker-ic\").Setting == 1", "withinTicks": 22 }
+      ]
+    },
+    {
+      "name": "reports failure when the configured power cannot reach a trader",
+      "focusProgram": "tracker",
+      "maxTicks": 18,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"dish\").SignalID": 42,
+        "device(\"dish\").SignalStrength": 20,
+        "device(\"dish\").Setting": 50
+      },
+      "expect": [
+        { "eventually": "device(\"status-led\").Color == 4", "withinTicks": 16 },
+        { "always": "device(\"dish\").Activate == 0" },
+        { "always": "device(\"tracker-ic\").Setting == 0" }
+      ]
+    },
+    {
+      "name": "reports failure when a trader leaves during interrogation",
+      "focusProgram": "tracker",
+      "maxTicks": 23,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"dish\").SignalID": 42,
+        "device(\"dish\").SignalStrength": 20,
+        "device(\"dish\").WattsReachingContact": 150
+      },
+      "timeline": [
+        { "tick": 18, "set": { "device(\"dish\").SignalID": -1 } }
+      ],
+      "expect": [
+        { "eventually": "device(\"dish\").Activate == 1", "withinTicks": 16 },
+        { "eventually": "device(\"status-led\").Color == 4", "withinTicks": 21 },
+        { "always": "device(\"tracker-ic\").Setting == 0" }
+      ]
+    },
+    {
+      "name": "moves horizontally and vertically when signal tracking improves",
+      "focusProgram": "tracker",
+      "maxTicks": 21,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"dish\").SignalID": 42,
+        "device(\"dish\").SignalStrength": 20
+      },
+      "timeline": [
+        { "tick": 13, "set": { "device(\"dish\").SignalStrength": 10 } }
+      ],
+      "expect": [
+        { "eventually": "device(\"status-led\").Color == 3", "withinTicks": 16 },
+        { "eventually": "device(\"dish\").Horizontal == 5", "withinTicks": 16 },
+        { "eventually": "device(\"status-led\").Color == 5", "withinTicks": 18 },
+        { "eventually": "device(\"dish\").Vertical == 17.5", "withinTicks": 18 }
+      ]
+    },
+    {
+      "name": "reverses horizontal direction when the signal does not improve",
+      "focusProgram": "tracker",
+      "maxTicks": 18,
+      "maxOperations": 100000,
+      "initial": {
+        "device(\"dish\").SignalID": 42,
+        "device(\"dish\").SignalStrength": 20
+      },
+      "expect": [
+        { "expression": "device(\"dish\").Horizontal", "expected": 5, "atTick": 11 },
+        { "expression": "device(\"dish\").Horizontal", "expected": 0, "atTick": 12 }
+      ]
+    }
+  ]
+}

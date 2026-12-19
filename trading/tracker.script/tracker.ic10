@@ -23,11 +23,11 @@ move verticalSearchDirection 1
 
 search:
     s StatusLED On 1
-    s StatusLED Color Color.White
+    s StatusLED Color 6 # White
     s Dish BestContactFilter -1 # Investigate all traders
     sleep SearchDelay
     l traderID Dish SignalID
-    l signalStrength Dish SignalStrength 
+    l signalStrength Dish SignalStrength
     sgtz r0 signalStrength # Is there a signal
     l interrogationProgress Dish InterrogationProgress
     slez r1 interrogationProgress # Have we already tried to resolve this signal
@@ -38,9 +38,9 @@ search:
     add r0 r0 HorizontalSearchStep
     s Dish Horizontal r0
     l r1 Dish Vertical
-    brle r0 360 2 # If we have gone full circle, move the VerticalStepSize 
+    brle r0 360 2 # If we have gone full circle, move the VerticalStepSize
     add r1 r1 VerticalSearchStep
-    brle r1 90 2 # If we have scanned the full vertical range, reset vertical 
+    brle r1 90 2 # If we have scanned the full vertical range, reset vertical
     move r1 VerticalSearchStep
     s Dish Vertical r1
     waitForMove:
@@ -58,7 +58,7 @@ blt minimumWatts wattsReachingContact interrogate # Can begin interrogation
 l setWatts Dish Setting
 bgt minimumWatts setWatts failure # There will never be enough watts to contact this trader
 trackHorizontal:
-    s StatusLED Color Color.Orange
+    s StatusLED Color 3 # Orange
     l r0 Dish Horizontal
     div r1 signalStrength TrackFactor
     mul r1 r1 horizontalSearchDirection
@@ -71,7 +71,7 @@ trackHorizontal:
 j track
 
 trackVertical:
-    s StatusLED Color Color.Yellow
+    s StatusLED Color 5 # Yellow
     l r0 Dish Vertical
     div r1 signalStrength TrackFactor
     mul r1 r1 verticalSearchDirection
@@ -97,8 +97,8 @@ evaluateTracking:
 j ra
 
 interrogate:
-s StatusLED Color Color.Green
-s Dish Activate 1 
+s StatusLED Color 2 # Green
+s Dish Activate 1
 
 waitForInterrogation:
 yield
@@ -113,7 +113,7 @@ bne r0 1 waitForInterrogation # Wait for the interrogation to complete
 success:
     yield
     s StatusLED On 1
-    s StatusLED Color Color.Blue
+    s StatusLED Color 0 # Blue
     l r0 db Setting
     add r0 r0 1
     s db Setting r0 # Count successful interrogations
@@ -121,7 +121,7 @@ success:
 j search
 failure:
     yield
-    s StatusLED Color Color.Red
+    s StatusLED Color 4 # Red
     s StatusLED On 1
     sleep 1
 j search
