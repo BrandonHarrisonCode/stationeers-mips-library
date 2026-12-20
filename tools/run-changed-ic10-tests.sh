@@ -74,13 +74,19 @@ consider_changed_path() {
   fi
 }
 
-while IFS= read -r -d '' path; do
-  consider_changed_path "$path"
-done < <(git diff --no-renames --name-only -z HEAD --)
+changed_paths="$(mktemp)"
+trap 'rm -f "$changed_paths"' EXIT
+
+if [[ -n "${STATIONEERS_IC10_BASE_REF:-}" ]]; then
+  git diff --no-renames --name-only -z "$STATIONEERS_IC10_BASE_REF" HEAD -- > "$changed_paths"
+else
+  git diff --no-renames --name-only -z HEAD -- > "$changed_paths"
+  git ls-files --others --exclude-standard -z >> "$changed_paths"
+fi
 
 while IFS= read -r -d '' path; do
   consider_changed_path "$path"
-done < <(git ls-files --others --exclude-standard -z)
+done < "$changed_paths"
 
 if [[ ${#script_dirs[@]} -eq 0 ]]; then
   if [[ "$failed" -ne 0 ]]; then

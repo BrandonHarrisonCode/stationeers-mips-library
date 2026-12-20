@@ -57,3 +57,14 @@ Toolkit checks directly:
 ic10 check path/to/name.script
 ic10 test path/to/name.script/tests
 ```
+
+GitHub Actions runs the same checks on pull requests and pushes, comparing the
+changed files with the pull request's merge base or the push's previous commit.
+For a new branch or a manually dispatched run, it compares against the merge
+base with the default branch. If no comparison is available, all tracked files
+are treated as new. CI uses the Linux Stationeers Toolkit 0.5.2 release.
+
+To check committed changes locally, set `STATIONEERS_IC10_BASE_REF` to an
+ancestor of `HEAD` and run `prek run --from-ref <base> --to-ref HEAD`. With
+that variable set, the IC10 hook checks the committed diff instead of local changes.
+Run `bash tools/test-changed-ic10-tests.sh` to test the hook's change detection.
