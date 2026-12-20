@@ -1,12 +1,24 @@
-define TicksLightPerDay 1500 # 12.5 min * 60 sec/min * 2 ticks/sec
+# Effective light per 20-minute cycle:
+# 0 minutes: Mushroom
+# 5 minutes: Potato
+# 8 minutes: Fern, Tomato
+# 8.334 minutes: Cocoa, Corn, Pumpkin (8 min 20 sec, rounded up)
+# 10 minutes: Rice, Soybeans, Wheat
+# Check each plant's genetics and darkness needs.
+# With a 20-minute cycle, use 0-16 minutes.
+define LightMinutesPerDay 10
+
 define TicksPerDay 2400 # 20 min * 60 sec/min * 2 ticks/sec
 
 define GrowLights HASH("StructureGrowLight")
 
 alias SetPower r15
 alias CurrentTick r14
+alias TicksLightPerDay r13
 
 start:
+    mul TicksLightPerDay LightMinutesPerDay 120 # 60 sec/min * 2 ticks/sec
+    div TicksLightPerDay TicksLightPerDay 0.8 # Grow lights have 80% intensity
     l CurrentTick db Setting
     mod CurrentTick CurrentTick TicksPerDay # Wrap around every day
     slt SetPower CurrentTick TicksLightPerDay

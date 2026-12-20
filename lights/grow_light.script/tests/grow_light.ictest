@@ -14,6 +14,17 @@
       ]
     },
     {
+      "name": "compensates for grow-light intensity after ten minutes",
+      "focusProgram": "grow-light",
+      "maxTicks": 3,
+      "initial": { "device(\"controller\").Setting": 1199 },
+      "expect": [
+        { "expression": "device(\"grow-light-1\").On", "expected": 1, "atTick": 1 },
+        { "expression": "device(\"grow-light-1\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 1201, "atTick": 2 }
+      ]
+    },
+    {
       "name": "turns lights off at the end of the light period",
       "focusProgram": "grow-light",
       "maxTicks": 4,
