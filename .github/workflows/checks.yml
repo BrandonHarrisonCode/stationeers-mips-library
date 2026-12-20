@@ -1,0 +1,60 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Choose comparison base
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            base="$(git merge-base "$PR_BASE" HEAD)"
+          elif [[ "$EVENT_NAME" == push ]] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            base="$PUSH_BEFORE"
+          elif [[ "$EVENT_NAME" != push || "$PUSH_BEFORE" =~ ^0+$ ]] && \
+            [[ -n "$DEFAULT_BRANCH" ]] && git show-ref --verify --quiet "refs/remotes/origin/$DEFAULT_BRANCH"; then
+            base="$(git merge-base "refs/remotes/origin/$DEFAULT_BRANCH" HEAD)"
+          else
+            base="$(git hash-object -w -t tree /dev/null)"
+          fi
+          echo "STATIONEERS_IC10_BASE_REF=$base" >> "$GITHUB_ENV"
+          git diff --no-renames --name-only -z "$base" HEAD -- > "$RUNNER_TEMP/changed-files"
+
+      - name: Install Stationeers Toolkit
+        run: |
+          curl --fail --location --silent --show-error \
+            'https://github.com/ShaneYu/stationeers-vscode-extension/releases/download/v0.5.2/stationeers-0.5.2%40linux-x64.vsix' \
+            --output "$RUNNER_TEMP/stationeers.vsix"
+          echo 'fd62a35f5a7bf2903afed5a5252f83d60de973c54d1bc50e6474cfe399a76e61  '"$RUNNER_TEMP/stationeers.vsix" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/stationeers.vsix" 'extension/server/linux-x64/ic10' -d "$RUNNER_TEMP/stationeers"
+          chmod +x "$RUNNER_TEMP/stationeers/extension/server/linux-x64/ic10"
+          echo "STATIONEERS_IC10_CLI=$RUNNER_TEMP/stationeers/extension/server/linux-x64/ic10" >> "$GITHUB_ENV"
+
+      - name: Install prek
+        uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+        with:
+          install-only: true
+          prek-version: 0.6.1
+
+      - name: Test change detection
+        run: bash tools/test-changed-ic10-tests.sh
+
+      - name: Run checks on changed files
+        run: prek run --files0-from "$RUNNER_TEMP/changed-files" --show-diff-on-failure
