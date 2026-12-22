@@ -3,8 +3,8 @@ alias PipeAnalyzer d1
 alias Vent d2
 alias StatusLED d3
 
-define StartRatio 0.01
-define StopRatio 0.02
+define StartRatio 0.02
+define StopRatio 0.03
 define OutwardMode 0
 define MaxRoomPressure 120 # kPa
 define MaxRoomTemperature 303.15 # K (30 C)

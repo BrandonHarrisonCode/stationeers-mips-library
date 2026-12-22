@@ -1,7 +1,7 @@
 # CO2 supply
 
 This controller adds gas from a CO2 supply pipe to a room. It starts requesting
-CO2 at or below 1% and stops at or above 2%. Between those levels it retains
+CO2 at or below 2% and stops at or above 3%. Between those levels it retains
 its previous request. The vent runs only while CO2 is requested and the pipe
 analyzer reports both a positive CO2 fraction and positive pressure.
 The vent also stays off when the room reaches 30 C.
@@ -25,9 +25,9 @@ continuously while CO2 is requested and available and the room is below 30 C;
 it does not pulse or set a flow rate. The vent itself stops flowing at its
 external pressure limit.
 
-On startup, no CO2 is requested until the room reaches 1% or less. If the pipe
+On startup, no CO2 is requested until the room reaches 2% or less. If the pipe
 supply is unavailable, the controller turns the vent off but retains the
-request, so it can resume when supply returns unless the room has reached 2%.
+request, so it can resume when supply returns unless the room has reached 3%.
 At or above 30 C, or if the room temperature reading is invalid, it turns the
 vent off even when CO2 is needed. It retains the request and resumes below 30 C
 if CO2 is still needed and available. This is a room-temperature cutoff, not a
@@ -41,7 +41,7 @@ stops running, it cannot turn the vent off.
 The LED blinks red when the analyzer reports no CO2 or no pipe pressure, even
 when the room does not currently request CO2. It also blinks when CO2 is
 requested and the room sensor reads at least 120 kPa, where the vent's pressure
-limit can prevent flow. A request remains active between 1% and 2% after
+limit can prevent flow. A request remains active between 2% and 3% after
 starting, so the pressure alarm can occur within that range. The LED is turned
 off when neither alarm applies. The temperature cutoff and missing sensors are
 not themselves LED alarms;
