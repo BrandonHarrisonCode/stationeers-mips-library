@@ -1,0 +1,82 @@
+alias RoomSensor d0
+alias PipeAnalyzer d1
+alias Vent d2
+alias StatusLED d3
+
+define StartRatio 0.01
+define StopRatio 0.02
+define OutwardMode 0
+define MaxRoomPressure 120 # kPa
+define MaxRoomTemperature 303.15 # K (30 C)
+define Red 4
+
+alias Demand r3
+alias Alarm r4
+alias SupplyAvailable r5
+alias BlinkState r6
+alias TemperatureSafe r7
+
+move Demand 0
+move BlinkState 0
+start:
+    yield
+    move Alarm 0
+    move TemperatureSafe 0
+    bdns RoomSensor sensorMissing
+
+    l r0 RoomSensor RatioCarbonDioxide
+    bnan r0 sensorMissing
+    ble r0 StartRatio demandOn
+    bge r0 StopRatio demandOff
+    j checkRoomPressure
+
+demandOn:
+    move Demand 1
+    j checkRoomPressure
+
+demandOff:
+    move Demand 0
+
+checkRoomPressure:
+    l r0 RoomSensor Temperature
+    slt TemperatureSafe r0 MaxRoomTemperature
+    l r0 RoomSensor Pressure
+    sge r0 r0 MaxRoomPressure
+    and Alarm r0 Demand
+    j checkPipe
+
+sensorMissing:
+    move Demand 0
+
+checkPipe:
+    move SupplyAvailable 0
+    bdns PipeAnalyzer updateVent
+
+    l r1 PipeAnalyzer RatioCarbonDioxide
+    l r2 PipeAnalyzer Pressure
+    sgt r1 r1 0
+    sgt r2 r2 0
+    and SupplyAvailable r1 r2
+    seqz r0 SupplyAvailable
+    or Alarm Alarm r0
+
+updateVent:
+    bdns Vent updateLED
+    s Vent PressureExternal MaxRoomPressure
+    s Vent Mode OutwardMode
+    and r0 SupplyAvailable Demand
+    and r0 r0 TemperatureSafe
+    s Vent On r0
+
+updateLED:
+    bdns StatusLED start
+    s StatusLED Color Red
+    beqz Alarm alarmOff
+    seqz BlinkState BlinkState
+    s StatusLED On BlinkState
+    j start
+
+alarmOff:
+    move BlinkState 0
+    s StatusLED On 0
+    j start

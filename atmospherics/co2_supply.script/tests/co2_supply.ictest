@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "cases": [
+    {
+      "name": "blocks CO2 at 30 C and resumes below it only while demand remains",
+      "focusProgram": "controller-program",
+      "maxTicks": 14,
+      "initial": {
+        "device(\"room-sensor\").Temperature": 303.15,
+        "device(\"vent\").On": 1
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"room-sensor\").Temperature": 303.149 } },
+        { "tick": 5, "set": { "device(\"room-sensor\").Temperature": 303.15, "device(\"room-sensor\").RatioCarbonDioxide": 0.015 } },
+        { "tick": 7, "set": { "device(\"room-sensor\").Temperature": 303.149 } },
+        { "tick": 9, "set": { "device(\"room-sensor\").Temperature": 304 } },
+        { "tick": 11, "set": { "device(\"room-sensor\").Temperature": 303.149, "device(\"room-sensor\").RatioCarbonDioxide": 0.02 } }
+      ],
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 8 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 10 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 12 }
+      ]
+    },
+    {
+      "name": "blinks red for an empty CO2 supply even without room demand and turns off when refilled",
+      "focusProgram": "controller-program",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"room-sensor\").RatioCarbonDioxide": 0.03,
+        "device(\"pipe-analyzer\").RatioCarbonDioxide": 0
+      },
+      "timeline": [
+        { "tick": 4, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 1 } }
+      ],
+      "expect": [
+        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"status-led\").Color", "expected": 4, "atTick": 2 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 3 },
+        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 7 }
+      ]
+    },
+    {
+      "name": "clears an empty-pipe alarm while the LED is in its off phase",
+      "focusProgram": "controller-program",
+      "maxTicks": 7,
+      "initial": { "device(\"pipe-analyzer\").Pressure": 0 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"pipe-analyzer\").Pressure": 100 } }
+      ],
+      "expect": [
+        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 3 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 6 }
+      ]
+    },
+    {
+      "name": "continues blinking until both alarm conditions clear",
+      "focusProgram": "controller-program",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"pipe-analyzer\").RatioCarbonDioxide": 0,
+        "device(\"room-sensor\").Pressure": 120
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 1 } },
+        { "tick": 5, "set": { "device(\"room-sensor\").Pressure": 100 } }
+      ],
+      "expect": [
+        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 3 },
+        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 7 }
+      ]
+    },
+    {
+      "name": "blinks at the pressure limit only while CO2 is requested",
+      "focusProgram": "controller-program",
+      "maxTicks": 15,
+      "timeline": [
+        { "tick": 3, "set": { "device(\"room-sensor\").Pressure": 120, "device(\"room-sensor\").RatioCarbonDioxide": 0.015 } },
+        { "tick": 6, "set": { "device(\"room-sensor\").Pressure": 119.9 } },
+        { "tick": 9, "set": { "device(\"room-sensor\").Pressure": 121 } },
+        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.02 } }
+      ],
+      "expect": [
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 7 },
+        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 10 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 12 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 14 }
+      ]
+    },
+    {
+      "name": "keeps the vent running continuously while demand persists",
+      "focusProgram": "controller-program",
+      "maxTicks": 16,
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 3 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 11 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 12 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 15 }
+      ]
+    },
+    {
+      "name": "uses 1 to 2 percent hysteresis without pulsing",
+      "focusProgram": "controller-program",
+      "maxTicks": 18,
+      "initial": {
+        "device(\"room-sensor\").RatioCarbonDioxide": 0.015,
+        "device(\"pipe-analyzer\").RatioCarbonDioxide": 0.001,
+        "device(\"vent\").On": 1
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.01 } },
+        { "tick": 5, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.010001, "device(\"vent\").PressureExternal": 500 } },
+        { "tick": 7, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.019999 } },
+        { "tick": 9, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.02 } },
+        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.015 } },
+        { "tick": 13, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.009999 } },
+        { "tick": 15, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.020001 } }
+      ],
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 8 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 10 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 12 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 14 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 16 },
+        { "expression": "device(\"vent\").Mode", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"vent\").PressureExternal", "expected": 120, "atTick": 2 },
+        { "expression": "device(\"vent\").PressureExternal", "expected": 120, "atTick": 6 }
+      ]
+    },
+    {
+      "name": "stops without supply and resumes demand only until the upper threshold",
+      "focusProgram": "controller-program",
+      "maxTicks": 16,
+      "timeline": [
+        { "tick": 3, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.015, "device(\"pipe-analyzer\").RatioCarbonDioxide": 0 } },
+        { "tick": 5, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 1, "device(\"pipe-analyzer\").Pressure": 0 } },
+        { "tick": 7, "set": { "device(\"pipe-analyzer\").Pressure": 100 } },
+        { "tick": 9, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 0 } },
+        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.02 } },
+        { "tick": 13, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 1 } }
+      ],
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 8 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 10 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 14 }
+      ]
+    }
+  ]
+}
