@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "filtration-controller", "path": "../filtration_unit.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "data" },
+    { "id": "power", "kind": "cable", "cableRole": "power" },
+    { "id": "gas-input", "kind": "gas" },
+    { "id": "gas-filtered-output", "kind": "gas" },
+    { "id": "gas-unfiltered-output", "kind": "gas" }
+  ],
+  "devices": [
+    {
+      "id": "filtration-unit",
+      "prefab": "StructureFiltration",
+      "programId": "filtration-controller",
+      "connections": {
+        "0": "data",
+        "1": "gas-input",
+        "2": "gas-filtered-output",
+        "3": "gas-unfiltered-output",
+        "4": "power"
+      },
+      "fields": {
+        "On": 0,
+        "Mode": 0,
+        "RatioCarbonDioxideInput": 0,
+        "RatioHeliumInput": 0,
+        "RatioHydrazineInput": 0,
+        "RatioHydrochloricAcidInput": 0,
+        "RatioHydrogenInput": 0,
+        "RatioMethaneInput": 0.1,
+        "RatioNitrogenInput": 0,
+        "RatioNitrousOxideInput": 0,
+        "RatioOxygenInput": 0,
+        "RatioOzoneInput": 0,
+        "RatioPollutantInput": 0,
+        "RatioPollutedWaterInput": 0,
+        "RatioSilanolInput": 0,
+        "RatioWaterInput": 0,
+        "PressureInput": 1000,
+        "PressureOutput": 1000,
+        "PressureOutput2": 1000,
+        "TemperatureInput": 293.15
+      },
+      "slots": {
+        "0": { "Occupied": 1, "Quantity": 5, "PrefabHash": 15011598 },
+        "1": { "Occupied": 1, "Quantity": 5, "PrefabHash": 15011598 }
+      }
+    }
+  ]
+}

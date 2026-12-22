@@ -1,0 +1,391 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "cases": [
+    {
+      "name": "filters when methane is present below the normal temperature limit",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 5,
+      "expect": [
+        { "expression": "device(\"filtration-unit\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "selects the input ratio for each supported filter family",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 30,
+      "initial": {
+        "device(\"filtration-unit\").slot[0].PrefabHash": 15011598,
+        "device(\"filtration-unit\").slot[1].PrefabHash": 15011598,
+        "device(\"filtration-unit\").RatioMethaneInput": 0.1
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": 1635000764,
+            "device(\"filtration-unit\").slot[1].PrefabHash": 1635000764,
+            "device(\"filtration-unit\").RatioMethaneInput": 0,
+            "device(\"filtration-unit\").RatioCarbonDioxideInput": 0.1
+          }
+        },
+        {
+          "tick": 5,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -715871366,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -715871366,
+            "device(\"filtration-unit\").RatioCarbonDioxideInput": 0,
+            "device(\"filtration-unit\").RatioHydrochloricAcidInput": 0.1
+          }
+        },
+        {
+          "tick": 7,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -283214125,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -283214125,
+            "device(\"filtration-unit\").RatioHydrochloricAcidInput": 0,
+            "device(\"filtration-unit\").RatioHeliumInput": 0.1
+          }
+        },
+        {
+          "tick": 9,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -1814438175,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -1814438175,
+            "device(\"filtration-unit\").RatioHeliumInput": 0,
+            "device(\"filtration-unit\").RatioHydrazineInput": 0.1
+          }
+        },
+        {
+          "tick": 11,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -2015427374,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -2015427374,
+            "device(\"filtration-unit\").RatioHydrazineInput": 0,
+            "device(\"filtration-unit\").RatioHydrogenInput": 0.1
+          }
+        },
+        {
+          "tick": 13,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": 632853248,
+            "device(\"filtration-unit\").slot[1].PrefabHash": 632853248,
+            "device(\"filtration-unit\").RatioHydrogenInput": 0,
+            "device(\"filtration-unit\").RatioNitrogenInput": 0.1
+          }
+        },
+        {
+          "tick": 15,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -1247674305,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -1247674305,
+            "device(\"filtration-unit\").RatioNitrogenInput": 0,
+            "device(\"filtration-unit\").RatioNitrousOxideInput": 0.1
+          }
+        },
+        {
+          "tick": 17,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -721824748,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -721824748,
+            "device(\"filtration-unit\").RatioNitrousOxideInput": 0,
+            "device(\"filtration-unit\").RatioOxygenInput": 0.1
+          }
+        },
+        {
+          "tick": 19,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": 787360299,
+            "device(\"filtration-unit\").slot[1].PrefabHash": 787360299,
+            "device(\"filtration-unit\").RatioOxygenInput": 0,
+            "device(\"filtration-unit\").RatioOzoneInput": 0.1
+          }
+        },
+        {
+          "tick": 21,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": 1915566057,
+            "device(\"filtration-unit\").slot[1].PrefabHash": 1915566057,
+            "device(\"filtration-unit\").RatioOzoneInput": 0,
+            "device(\"filtration-unit\").RatioPollutantInput": 0.1
+          }
+        },
+        {
+          "tick": 23,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": 1349930181,
+            "device(\"filtration-unit\").slot[1].PrefabHash": 1349930181,
+            "device(\"filtration-unit\").RatioPollutantInput": 0,
+            "device(\"filtration-unit\").RatioPollutedWaterInput": 0.1
+          }
+        },
+        {
+          "tick": 25,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": 2094616925,
+            "device(\"filtration-unit\").slot[1].PrefabHash": 2094616925,
+            "device(\"filtration-unit\").RatioPollutedWaterInput": 0,
+            "device(\"filtration-unit\").RatioSilanolInput": 0.1
+          }
+        },
+        {
+          "tick": 27,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -1993197973,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -1993197973,
+            "device(\"filtration-unit\").RatioSilanolInput": 0,
+            "device(\"filtration-unit\").RatioWaterInput": 0.1
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 8 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 10 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 12 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 14 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 16 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 18 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 20 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 22 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 24 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 26 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 28 }
+      ]
+    },
+    {
+      "name": "recognizes regular, heavy, and medium oxygen filter variants",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 7,
+      "initial": {
+        "device(\"filtration-unit\").RatioMethaneInput": 0,
+        "device(\"filtration-unit\").RatioOxygenInput": 0.1,
+        "device(\"filtration-unit\").slot[0].PrefabHash": -721824748,
+        "device(\"filtration-unit\").slot[1].PrefabHash": -721824748
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -1217998945,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -1217998945
+          }
+        },
+        {
+          "tick": 5,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -1067319543,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -1067319543
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 6 }
+      ]
+    },
+    {
+      "name": "different filters request filtration for either matching gas in either slot",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 15,
+      "initial": {
+        "device(\"filtration-unit\").slot[0].PrefabHash": -721824748,
+        "device(\"filtration-unit\").slot[1].PrefabHash": -2015427374,
+        "device(\"filtration-unit\").RatioOxygenInput": 0.1,
+        "device(\"filtration-unit\").RatioHydrogenInput": 0
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"filtration-unit\").RatioOxygenInput": 0, "device(\"filtration-unit\").RatioHydrogenInput": 0.1 } },
+        { "tick": 5, "set": { "device(\"filtration-unit\").RatioHydrogenInput": 0 } },
+        { "tick": 7, "set": { "device(\"filtration-unit\").RatioOxygenInput": 0.1, "device(\"filtration-unit\").RatioHydrogenInput": 0.1 } },
+        { "tick": 9, "set": { "device(\"filtration-unit\").slot[0].PrefabHash": -2015427374, "device(\"filtration-unit\").slot[1].PrefabHash": -721824748, "device(\"filtration-unit\").RatioOxygenInput": 0 } },
+        { "tick": 11, "set": { "device(\"filtration-unit\").RatioHydrogenInput": 0, "device(\"filtration-unit\").RatioOxygenInput": 0.1 } },
+        { "tick": 13, "set": { "device(\"filtration-unit\").RatioOxygenInput": 0 } }
+      ],
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 8 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 10 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 12 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 14 }
+      ]
+    },
+    {
+      "name": "a recognized filter works in either slot when the other is empty or unsupported",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 13,
+      "initial": {
+        "device(\"filtration-unit\").slot[0].Occupied": 0,
+        "device(\"filtration-unit\").slot[0].PrefabHash": 0,
+        "device(\"filtration-unit\").slot[1].PrefabHash": -721824748,
+        "device(\"filtration-unit\").RatioOxygenInput": 0.1
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"filtration-unit\").slot[0].Occupied": 1, "device(\"filtration-unit\").slot[0].PrefabHash": -721824748, "device(\"filtration-unit\").slot[1].Occupied": 0, "device(\"filtration-unit\").slot[1].PrefabHash": 0 } },
+        { "tick": 5, "set": { "device(\"filtration-unit\").slot[0].PrefabHash": -1168649895, "device(\"filtration-unit\").slot[1].Occupied": 1, "device(\"filtration-unit\").slot[1].PrefabHash": -721824748 } },
+        { "tick": 7, "set": { "device(\"filtration-unit\").slot[1].PrefabHash": -1168649895 } },
+        { "tick": 9, "set": { "device(\"filtration-unit\").slot[0].PrefabHash": -721824748 } },
+        { "tick": 11, "set": { "device(\"filtration-unit\").slot[0].Occupied": 0, "device(\"filtration-unit\").slot[0].PrefabHash": 0, "device(\"filtration-unit\").slot[1].Occupied": 0, "device(\"filtration-unit\").slot[1].PrefabHash": 0 } }
+      ],
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 10 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 12 }
+      ]
+    },
+    {
+      "name": "empty slots stop normal filtering but high input pressure overrides them unless an output is full",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 15,
+      "initial": {
+        "device(\"filtration-unit\").Mode": 1,
+        "device(\"filtration-unit\").slot[0].Occupied": 0,
+        "device(\"filtration-unit\").slot[0].PrefabHash": 0,
+        "device(\"filtration-unit\").slot[1].Occupied": 0,
+        "device(\"filtration-unit\").slot[1].PrefabHash": 0,
+        "device(\"filtration-unit\").PressureInput": 60000
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"filtration-unit\").PressureInput": 60000.1 } },
+        { "tick": 5, "set": { "device(\"filtration-unit\").PressureOutput": 8000 } },
+        { "tick": 7, "set": { "device(\"filtration-unit\").PressureOutput": 1000, "device(\"filtration-unit\").PressureOutput2": 8000 } },
+        { "tick": 9, "set": { "device(\"filtration-unit\").PressureOutput2": 1000 } },
+        { "tick": 11, "set": { "device(\"filtration-unit\").PressureInput": 1000 } },
+        { "tick": 13, "set": { "device(\"filtration-unit\").slot[1].Occupied": 1, "device(\"filtration-unit\").slot[1].PrefabHash": 15011598 } }
+      ],
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 10 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 12 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 14 }
+      ]
+    },
+    {
+      "name": "unrecognized filter types do not enable normal filtering",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"filtration-unit\").slot[0].PrefabHash": -1168649895,
+        "device(\"filtration-unit\").slot[1].PrefabHash": -1168649895
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"filtration-unit\").slot[0].PrefabHash": -1983982543,
+            "device(\"filtration-unit\").slot[1].PrefabHash": -1983982543
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 4 }
+      ]
+    },
+    {
+      "name": "cold temperatures alone do not request filtration",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"filtration-unit\").RatioMethaneInput": 0,
+        "device(\"filtration-unit\").TemperatureInput": 50
+      },
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "normal filtration stops at 425 K and resumes just below it",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 7,
+      "initial": { "device(\"filtration-unit\").TemperatureInput": 424.999 },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"filtration-unit\").TemperatureInput": 425 } },
+        { "tick": 5, "set": { "device(\"filtration-unit\").TemperatureInput": 424.999 } }
+      ],
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 6 }
+      ]
+    },
+    {
+      "name": "high input pressure overrides methane and temperature checks",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"filtration-unit\").RatioMethaneInput": 0,
+        "device(\"filtration-unit\").PressureInput": 60000.1,
+        "device(\"filtration-unit\").TemperatureInput": 500
+      },
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "input pressure exactly at the safety threshold does not override normal conditions",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"filtration-unit\").RatioMethaneInput": 0,
+        "device(\"filtration-unit\").PressureInput": 60000,
+        "device(\"filtration-unit\").TemperatureInput": 500
+      },
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "filtered output pressure blocks the pressure override at and above its limit",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 9,
+      "initial": {
+        "device(\"filtration-unit\").PressureInput": 60000.1,
+        "device(\"filtration-unit\").PressureOutput": 7999.9
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"filtration-unit\").PressureOutput": 8000 } },
+        { "tick": 5, "set": { "device(\"filtration-unit\").PressureOutput": 8000.1 } },
+        { "tick": 7, "set": { "device(\"filtration-unit\").PressureOutput": 7999.9 } }
+      ],
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 8 }
+      ]
+    },
+    {
+      "name": "unfiltered output pressure blocks the pressure override at and above its limit",
+      "focusProgram": "filtration-controller",
+      "maxTicks": 9,
+      "initial": {
+        "device(\"filtration-unit\").PressureInput": 60000.1,
+        "device(\"filtration-unit\").PressureOutput2": 7999.9
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"filtration-unit\").PressureOutput2": 8000 } },
+        { "tick": 5, "set": { "device(\"filtration-unit\").PressureOutput2": 8000.1 } },
+        { "tick": 7, "set": { "device(\"filtration-unit\").PressureOutput2": 7999.9 } }
+      ],
+      "expect": [
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"filtration-unit\").Mode", "expected": 1, "atTick": 8 }
+      ]
+    }
+  ]
+}

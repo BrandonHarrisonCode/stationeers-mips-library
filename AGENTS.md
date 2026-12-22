@@ -1,5 +1,16 @@
 # IC10 development
 
+## Configuration style
+
+When practical, place user-configurable values at the top of the script and
+frame them with an ASCII-art box. Give each value an inline comment in the
+format `# unit | range | description` (use `unitless` when appropriate),
+following the style of the filtration controller. Specify meaningful ranges
+without implying they are enforced; use clear comparisons for values with
+distinct behaviors. Do not sacrifice functionality to fit the box or
+comments within IC10 line or byte limits; omit or simplify them when
+necessary. Maintain the box's alignment when editing its contents.
+
 ## Script package layout
 
 Put each new or migrated logical script in its own directory ending in `.script`,
