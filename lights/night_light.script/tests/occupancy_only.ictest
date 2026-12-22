@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-occupancy-only.icsim",
+  "cases": [
+    {
+      "name": "turns the light on when a player is present without a daylight sensor",
+      "focusProgram": "night-light",
+      "maxTicks": 4,
+      "initial": { "device(\"occupancy-sensor\").Activate": 1 },
+      "expect": [
+        { "eventually": "device(\"wall-light\").On == 1", "withinTicks": 3 }
+      ]
+    },
+    {
+      "name": "turns the light off when a player leaves",
+      "focusProgram": "night-light",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"occupancy-sensor\").Activate": 0,
+        "device(\"wall-light\").On": 1
+      },
+      "expect": [
+        { "eventually": "device(\"wall-light\").On == 0", "withinTicks": 3 }
+      ]
+    }
+  ]
+}

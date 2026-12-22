@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "night-light", "path": "../night_light.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": {
+        "pins": {
+          "d0": "daylight-sensor",
+          "d1": "occupancy-sensor"
+        }
+      },
+      "programId": "night-light"
+    },
+    {
+      "id": "daylight-sensor",
+      "prefab": "StructureDaylightSensor",
+      "connections": { "0": "data" },
+      "fields": { "Activate": 1 }
+    },
+    {
+      "id": "occupancy-sensor",
+      "prefab": "StructureOccupancySensor",
+      "connections": { "0": "data" },
+      "fields": { "Activate": 0 }
+    },
+    {
+      "id": "wall-light",
+      "prefab": "StructureWallLight",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 0 }
+    }
+  ]
+}

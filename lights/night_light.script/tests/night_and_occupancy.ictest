@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-night-and-occupancy.icsim",
+  "cases": [
+    {
+      "name": "turns the light on only when it is night and occupied",
+      "focusProgram": "night-light",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"daylight-sensor\").Activate": 0,
+        "device(\"occupancy-sensor\").Activate": 1
+      },
+      "expect": [
+        { "eventually": "device(\"wall-light\").On == 1", "withinTicks": 3 }
+      ]
+    },
+    {
+      "name": "daylight keeps the light off even when occupied",
+      "focusProgram": "night-light",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"daylight-sensor\").Activate": 1,
+        "device(\"occupancy-sensor\").Activate": 1,
+        "device(\"wall-light\").On": 1
+      },
+      "expect": [
+        { "eventually": "device(\"wall-light\").On == 0", "withinTicks": 3 }
+      ]
+    },
+    {
+      "name": "vacancy keeps the light off at night",
+      "focusProgram": "night-light",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"daylight-sensor\").Activate": 0,
+        "device(\"occupancy-sensor\").Activate": 0,
+        "device(\"wall-light\").On": 1
+      },
+      "expect": [
+        { "eventually": "device(\"wall-light\").On == 0", "withinTicks": 3 }
+      ]
+    }
+  ]
+}
