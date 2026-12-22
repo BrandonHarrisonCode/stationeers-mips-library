@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "controller-program", "path": "../co2_supply.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" },
+    { "id": "co2-pipe", "kind": "gas" }
+  ],
+  "devices": [
+    {
+      "id": "missing-sensor-controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d1": "pipe-analyzer", "d2": "sensor-missing-vent", "d3": "sensor-missing-led" } },
+      "programId": "controller-program"
+    },
+    {
+      "id": "missing-analyzer-controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d0": "room-sensor", "d2": "analyzer-missing-vent", "d3": "analyzer-missing-led" } },
+      "programId": "controller-program"
+    },
+    {
+      "id": "room-sensor",
+      "prefab": "StructureGasSensor",
+      "connections": { "0": "data" },
+      "fields": { "RatioCarbonDioxide": 0.01, "Pressure": 100, "Temperature": 293.15 }
+    },
+    {
+      "id": "pipe-analyzer",
+      "prefab": "StructurePipeAnalysizer",
+      "connections": { "0": "data" },
+      "fields": { "RatioCarbonDioxide": 1, "Pressure": 100 }
+    },
+    {
+      "id": "sensor-missing-vent",
+      "prefab": "StructureActiveVent",
+      "connections": { "0": "data", "1": "co2-pipe" },
+      "fields": { "On": 1, "Mode": 1 }
+    },
+    {
+      "id": "analyzer-missing-vent",
+      "prefab": "StructureActiveVent",
+      "connections": { "0": "data", "1": "co2-pipe" },
+      "fields": { "On": 1, "Mode": 1 }
+    },
+    {
+      "id": "sensor-missing-led",
+      "prefab": "StructureDiode",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "analyzer-missing-led",
+      "prefab": "StructureDiode",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    }
+  ]
+}
