@@ -12,10 +12,10 @@
       },
       "timeline": [
         { "tick": 3, "set": { "device(\"room-sensor\").Temperature": 303.149 } },
-        { "tick": 5, "set": { "device(\"room-sensor\").Temperature": 303.15, "device(\"room-sensor\").RatioCarbonDioxide": 0.015 } },
+        { "tick": 5, "set": { "device(\"room-sensor\").Temperature": 303.15, "device(\"room-sensor\").RatioCarbonDioxide": 0.025 } },
         { "tick": 7, "set": { "device(\"room-sensor\").Temperature": 303.149 } },
         { "tick": 9, "set": { "device(\"room-sensor\").Temperature": 304 } },
-        { "tick": 11, "set": { "device(\"room-sensor\").Temperature": 303.149, "device(\"room-sensor\").RatioCarbonDioxide": 0.02 } }
+        { "tick": 11, "set": { "device(\"room-sensor\").Temperature": 303.149, "device(\"room-sensor\").RatioCarbonDioxide": 0.03 } }
       ],
       "expect": [
         { "expression": "device(\"vent\").On", "expected": 0, "atTick": 2 },
@@ -67,11 +67,11 @@
       "maxTicks": 8,
       "initial": {
         "device(\"pipe-analyzer\").RatioCarbonDioxide": 0,
-        "device(\"room-sensor\").Pressure": 120
+        "device(\"room-sensor\").Pressure": 100
       },
       "timeline": [
         { "tick": 3, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 1 } },
-        { "tick": 5, "set": { "device(\"room-sensor\").Pressure": 100 } }
+        { "tick": 5, "set": { "device(\"room-sensor\").Pressure": 90 } }
       ],
       "expect": [
         { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 2 },
@@ -86,10 +86,10 @@
       "focusProgram": "controller-program",
       "maxTicks": 15,
       "timeline": [
-        { "tick": 3, "set": { "device(\"room-sensor\").Pressure": 120, "device(\"room-sensor\").RatioCarbonDioxide": 0.015 } },
-        { "tick": 6, "set": { "device(\"room-sensor\").Pressure": 119.9 } },
-        { "tick": 9, "set": { "device(\"room-sensor\").Pressure": 121 } },
-        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.02 } }
+        { "tick": 3, "set": { "device(\"room-sensor\").Pressure": 100, "device(\"room-sensor\").RatioCarbonDioxide": 0.025 } },
+        { "tick": 6, "set": { "device(\"room-sensor\").Pressure": 99.9 } },
+        { "tick": 9, "set": { "device(\"room-sensor\").Pressure": 101 } },
+        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.03 } }
       ],
       "expect": [
         { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 2 },
@@ -100,6 +100,20 @@
         { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 10 },
         { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 12 },
         { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 14 }
+      ]
+    },
+    {
+      "name": "allows supply below the monitoring board's green temperature and pressure ranges",
+      "focusProgram": "controller-program",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"room-sensor\").Pressure": 49,
+        "device(\"room-sensor\").Temperature": 292.15
+      },
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"vent\").PressureExternal", "expected": 100, "atTick": 2 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 2 }
       ]
     },
     {
@@ -115,22 +129,22 @@
       ]
     },
     {
-      "name": "uses 1 to 2 percent hysteresis without pulsing",
+      "name": "uses 2 to 3 percent hysteresis without pulsing",
       "focusProgram": "controller-program",
       "maxTicks": 18,
       "initial": {
-        "device(\"room-sensor\").RatioCarbonDioxide": 0.015,
+        "device(\"room-sensor\").RatioCarbonDioxide": 0.025,
         "device(\"pipe-analyzer\").RatioCarbonDioxide": 0.001,
         "device(\"vent\").On": 1
       },
       "timeline": [
-        { "tick": 3, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.01 } },
-        { "tick": 5, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.010001, "device(\"vent\").PressureExternal": 500 } },
-        { "tick": 7, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.019999 } },
-        { "tick": 9, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.02 } },
-        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.015 } },
-        { "tick": 13, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.009999 } },
-        { "tick": 15, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.020001 } }
+        { "tick": 3, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.02 } },
+        { "tick": 5, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.020001, "device(\"vent\").PressureExternal": 500 } },
+        { "tick": 7, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.029999 } },
+        { "tick": 9, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.03 } },
+        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.025 } },
+        { "tick": 13, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.019999 } },
+        { "tick": 15, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.030001 } }
       ],
       "expect": [
         { "expression": "device(\"vent\").On", "expected": 0, "atTick": 2 },
@@ -142,8 +156,8 @@
         { "expression": "device(\"vent\").On", "expected": 1, "atTick": 14 },
         { "expression": "device(\"vent\").On", "expected": 0, "atTick": 16 },
         { "expression": "device(\"vent\").Mode", "expected": 0, "atTick": 2 },
-        { "expression": "device(\"vent\").PressureExternal", "expected": 120, "atTick": 2 },
-        { "expression": "device(\"vent\").PressureExternal", "expected": 120, "atTick": 6 }
+        { "expression": "device(\"vent\").PressureExternal", "expected": 100, "atTick": 2 },
+        { "expression": "device(\"vent\").PressureExternal", "expected": 100, "atTick": 6 }
       ]
     },
     {
@@ -151,11 +165,11 @@
       "focusProgram": "controller-program",
       "maxTicks": 16,
       "timeline": [
-        { "tick": 3, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.015, "device(\"pipe-analyzer\").RatioCarbonDioxide": 0 } },
+        { "tick": 3, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.025, "device(\"pipe-analyzer\").RatioCarbonDioxide": 0 } },
         { "tick": 5, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 1, "device(\"pipe-analyzer\").Pressure": 0 } },
         { "tick": 7, "set": { "device(\"pipe-analyzer\").Pressure": 100 } },
         { "tick": 9, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 0 } },
-        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.02 } },
+        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.03 } },
         { "tick": 13, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 1 } }
       ],
       "expect": [

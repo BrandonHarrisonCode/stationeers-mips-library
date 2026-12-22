@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "monitor", "path": "../atmosphere_monitor.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "controller", "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d0": "sensor", "d1": "console" } },
+      "programId": "monitor"
+    },
+    {
+      "id": "sensor", "prefab": "StructureGasSensor",
+      "connections": { "0": "data" },
+      "fields": {
+        "Pressure": 100, "Temperature": 298.15,
+        "RatioOxygen": 0.21, "RatioCarbonDioxide": 0.02, "RatioNitrogen": 0.77,
+        "RatioNitrousOxide": 0, "RatioMethane": 0, "RatioPollutant": 0, "RatioHydrogen": 0
+      }
+    },
+    {
+      "id": "console", "name": "Atmospherics Status Panel", "prefab": "StructureConsole",
+      "connections": { "0": "data" }, "slots": { "0": { "Occupied": 1, "Mode": 0 } }
+    }
+  ]
+}
