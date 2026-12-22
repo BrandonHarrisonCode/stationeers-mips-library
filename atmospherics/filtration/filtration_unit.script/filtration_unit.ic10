@@ -1,0 +1,128 @@
+# +--------------------------------------------------------------------------------------+
+# | CONFIGURATION: edit the values below                                                 |
+define MaxFilteredOutputPressure 8000 # kPa | >= 0 | Maximum filtered output pressure    |
+define MaxUnfilteredOutputPressure 8000 # kPa | >= 0 | Max unfiltered output pressure    |
+define MaxInputTemperature 425 # K | >= 0 | Normal mode maximum input temperature        |
+define MinRatio 0.0 # unitless | < 0; 0-1 | Keep input empty; else minimum gas ratio     |
+define InputSafetyPressure 60000 # kPa | >= 0 | Filter to prevent input overpressure     |
+# +--------------------------------------------------------------------------------------+
+alias InputRatio r15
+alias InputTemperature r14
+s db On 1
+start:
+	yield
+	ls r0 db 0 PrefabHash
+	ls r8 db 0 Occupied
+	jal readFilter
+	move r9 InputRatio
+	ls r0 db 1 PrefabHash
+	ls r7 db 1 Occupied
+	or r8 r8 r7
+	jal readFilter
+	max InputRatio InputRatio r9
+	sgt InputRatio InputRatio MinRatio
+	l r13 db PressureInput
+	sgt r11 r13 InputSafetyPressure
+	l r12 db PressureOutput
+	slt r12 r12 MaxFilteredOutputPressure
+	l r10 db PressureOutput2
+	slt r10 r10 MaxUnfilteredOutputPressure
+	l InputTemperature db TemperatureInput
+	slt InputTemperature InputTemperature MaxInputTemperature
+	and r0 InputRatio InputTemperature
+	and r0 r0 r8
+	slt r7 MinRatio 0
+	sgtz r8 r13
+	select r0 r7 r8 r0
+	or r0 r0 r11
+	and r0 r0 r12
+	and r0 r0 r10
+	s db Mode r0
+	j start
+readFilter:
+	move InputRatio 0
+	beq r0 HASH("ItemGasFilterCarbonDioxide") f0
+	beq r0 HASH("ItemGasFilterCarbonDioxideL") f0
+	beq r0 HASH("ItemGasFilterCarbonDioxideM") f0
+	beq r0 HASH("ItemGasFilterHCl") f1
+	beq r0 HASH("ItemGasFilterHClL") f1
+	beq r0 HASH("ItemGasFilterHClM") f1
+	beq r0 HASH("ItemGasFilterHelium") f2
+	beq r0 HASH("ItemGasFilterHeliumL") f2
+	beq r0 HASH("ItemGasFilterHeliumM") f2
+	beq r0 HASH("ItemGasFilterHydrazine") f3
+	beq r0 HASH("ItemGasFilterHydrazineL") f3
+	beq r0 HASH("ItemGasFilterHydrazineM") f3
+	beq r0 HASH("ItemGasFilterHydrogen") f4
+	beq r0 HASH("ItemGasFilterHydrogenL") f4
+	beq r0 HASH("ItemGasFilterHydrogenM") f4
+	beq r0 HASH("ItemGasFilterNitrogen") f5
+	beq r0 HASH("ItemGasFilterNitrogenL") f5
+	beq r0 HASH("ItemGasFilterNitrogenM") f5
+	beq r0 HASH("ItemGasFilterNitrousOxide") f6
+	beq r0 HASH("ItemGasFilterNitrousOxideL") f6
+	beq r0 HASH("ItemGasFilterNitrousOxideM") f6
+	beq r0 HASH("ItemGasFilterOxygen") f7
+	beq r0 HASH("ItemGasFilterOxygenL") f7
+	beq r0 HASH("ItemGasFilterOxygenM") f7
+	beq r0 HASH("ItemGasFilterOzone") f8
+	beq r0 HASH("ItemGasFilterOzoneL") f8
+	beq r0 HASH("ItemGasFilterOzoneM") f8
+	beq r0 HASH("ItemGasFilterPollutants") f9
+	beq r0 HASH("ItemGasFilterPollutantsL") f9
+	beq r0 HASH("ItemGasFilterPollutantsM") f9
+	beq r0 HASH("ItemGasFilterPollutedWater") f10
+	beq r0 HASH("ItemGasFilterPollutedWaterL") f10
+	beq r0 HASH("ItemGasFilterPollutedWaterM") f10
+	beq r0 HASH("ItemGasFilterSilanol") f11
+	beq r0 HASH("ItemGasFilterSilanolL") f11
+	beq r0 HASH("ItemGasFilterSilanolM") f11
+	beq r0 HASH("ItemGasFilterVolatiles") f12
+	beq r0 HASH("ItemGasFilterVolatilesL") f12
+	beq r0 HASH("ItemGasFilterVolatilesM") f12
+	beq r0 HASH("ItemGasFilterWater") f13
+	beq r0 HASH("ItemGasFilterWaterL") f13
+	beq r0 HASH("ItemGasFilterWaterM") f13
+	j ra
+f0:
+	l InputRatio db RatioCarbonDioxideInput
+	j ra
+f1:
+	l InputRatio db RatioHydrochloricAcidInput
+	j ra
+f2:
+	l InputRatio db RatioHeliumInput
+	j ra
+f3:
+	l InputRatio db RatioHydrazineInput
+	j ra
+f4:
+	l InputRatio db RatioHydrogenInput
+	j ra
+f5:
+	l InputRatio db RatioNitrogenInput
+	j ra
+f6:
+	l InputRatio db RatioNitrousOxideInput
+	j ra
+f7:
+	l InputRatio db RatioOxygenInput
+	j ra
+f8:
+	l InputRatio db RatioOzoneInput
+	j ra
+f9:
+	l InputRatio db RatioPollutantInput
+	j ra
+f10:
+	l InputRatio db RatioPollutedWaterInput
+	j ra
+f11:
+	l InputRatio db RatioSilanolInput
+	j ra
+f12:
+	l InputRatio db RatioMethaneInput
+	j ra
+f13:
+	l InputRatio db RatioWaterInput
+	j ra
