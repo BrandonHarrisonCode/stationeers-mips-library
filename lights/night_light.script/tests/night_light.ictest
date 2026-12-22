@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "cases": [
+    {
+      "name": "turns supported named lights off during daylight",
+      "focusProgram": "night-light",
+      "maxTicks": 4,
+      "expect": [
+        { "eventually": "device(\"wall-light\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"diode\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"light-long\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"light-long-angled\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"light-long-wide\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"diode-slide\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"wall-light-battery\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"light-round\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"light-round-angled\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"light-round-small\").On == 0", "withinTicks": 3 },
+        { "always": "device(\"other-name-light\").On == 1" },
+        { "always": "device(\"unsupported-light\").On == 1" },
+        { "always": "device(\"isolated-light\").On == 1" }
+      ]
+    },
+    {
+      "name": "turns supported named lights on at night",
+      "focusProgram": "night-light",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"daylight-sensor\").Activate": 0,
+        "device(\"wall-light\").On": 0,
+        "device(\"diode\").On": 0,
+        "device(\"light-long\").On": 0,
+        "device(\"light-long-angled\").On": 0,
+        "device(\"light-long-wide\").On": 0,
+        "device(\"diode-slide\").On": 0,
+        "device(\"wall-light-battery\").On": 0,
+        "device(\"light-round\").On": 0,
+        "device(\"light-round-angled\").On": 0,
+        "device(\"light-round-small\").On": 0
+      },
+      "expect": [
+        { "eventually": "device(\"wall-light\").On == 1", "withinTicks": 3 },
+        { "eventually": "device(\"diode\").On == 1", "withinTicks": 3 },
+        { "eventually": "device(\"light-long\").On == 1", "withinTicks": 3 },
+        { "eventually": "device(\"light-long-angled\").On == 1", "withinTicks": 3 },
+        { "eventually": "device(\"light-long-wide\").On == 1", "withinTicks": 3 },
+        { "eventually": "device(\"diode-slide\").On == 1", "withinTicks": 3 },
+        { "eventually": "device(\"wall-light-battery\").On == 1", "withinTicks": 3 },
+        { "eventually": "device(\"light-round\").On == 1", "withinTicks": 3 },
+        { "eventually": "device(\"light-round-angled\").On == 1", "withinTicks": 3 },
+        { "eventually": "device(\"light-round-small\").On == 1", "withinTicks": 3 },
+        { "always": "device(\"other-name-light\").On == 1" },
+        { "always": "device(\"unsupported-light\").On == 1" },
+        { "always": "device(\"isolated-light\").On == 1" }
+      ]
+    },
+    {
+      "name": "switches matching lights on when daylight ends",
+      "focusProgram": "night-light",
+      "maxTicks": 6,
+      "timeline": [
+        {
+          "tick": 3,
+          "set": { "device(\"daylight-sensor\").Activate": 0 }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"wall-light\").On", "expected": 0, "atTick": 2 },
+        { "eventually": "device(\"wall-light\").On == 1", "withinTicks": 5 },
+        { "eventually": "device(\"diode\").On == 1", "withinTicks": 5 },
+        { "eventually": "device(\"light-long\").On == 1", "withinTicks": 5 },
+        { "eventually": "device(\"light-long-angled\").On == 1", "withinTicks": 5 },
+        { "eventually": "device(\"light-long-wide\").On == 1", "withinTicks": 5 },
+        { "eventually": "device(\"diode-slide\").On == 1", "withinTicks": 5 },
+        { "eventually": "device(\"wall-light-battery\").On == 1", "withinTicks": 5 },
+        { "eventually": "device(\"light-round\").On == 1", "withinTicks": 5 },
+        { "eventually": "device(\"light-round-angled\").On == 1", "withinTicks": 5 },
+        { "eventually": "device(\"light-round-small\").On == 1", "withinTicks": 5 }
+      ]
+    }
+  ]
+}

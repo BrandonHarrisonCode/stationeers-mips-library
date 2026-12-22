@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "night-light", "path": "../night_light.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" },
+    { "id": "isolated", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d0": "daylight-sensor" } },
+      "programId": "night-light"
+    },
+    {
+      "id": "daylight-sensor",
+      "prefab": "StructureDaylightSensor",
+      "connections": { "0": "data" },
+      "fields": { "Activate": 1 }
+    },
+    {
+      "id": "wall-light",
+      "prefab": "StructureWallLight",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "diode",
+      "prefab": "StructureDiode",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "light-long",
+      "prefab": "StructureLightLong",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "light-long-angled",
+      "prefab": "StructureLightLongAngled",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "light-long-wide",
+      "prefab": "StructureLightLongWide",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "diode-slide",
+      "prefab": "StructureDiodeSlide",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "wall-light-battery",
+      "prefab": "StructureWallLightBattery",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "light-round",
+      "prefab": "StructureLightRound",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "light-round-angled",
+      "prefab": "StructureLightRoundAngled",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "light-round-small",
+      "prefab": "StructureLightRoundSmall",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "other-name-light",
+      "prefab": "StructureWallLight",
+      "name": "Other Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "unsupported-light",
+      "prefab": "StructureGrowLight",
+      "name": "Night Light",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "isolated-light",
+      "prefab": "StructureWallLight",
+      "name": "Night Light",
+      "connections": { "0": "isolated" },
+      "fields": { "On": 1 }
+    }
+  ]
+}
