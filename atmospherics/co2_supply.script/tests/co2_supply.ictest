@@ -67,7 +67,8 @@
       "maxTicks": 8,
       "initial": {
         "device(\"pipe-analyzer\").RatioCarbonDioxide": 0,
-        "device(\"room-sensor\").Pressure": 100
+        "device(\"room-sensor\").Pressure": 100,
+        "device(\"room-sensor\").RatioCarbonDioxide": 0.009
       },
       "timeline": [
         { "tick": 3, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 1 } },
@@ -82,24 +83,33 @@
       ]
     },
     {
-      "name": "blinks at the pressure limit only while CO2 is requested",
+      "name": "blinks at or above the pressure limit only below 1 percent CO2",
       "focusProgram": "controller-program",
-      "maxTicks": 15,
+      "maxTicks": 20,
+      "initial": {
+        "device(\"room-sensor\").Pressure": 100,
+        "device(\"room-sensor\").RatioCarbonDioxide": 0.02
+      },
       "timeline": [
-        { "tick": 3, "set": { "device(\"room-sensor\").Pressure": 100, "device(\"room-sensor\").RatioCarbonDioxide": 0.025 } },
-        { "tick": 6, "set": { "device(\"room-sensor\").Pressure": 99.9 } },
-        { "tick": 9, "set": { "device(\"room-sensor\").Pressure": 101 } },
-        { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.03 } }
+        { "tick": 3, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.01 } },
+        { "tick": 5, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.009999 } },
+        { "tick": 8, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.01 } },
+        { "tick": 10, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.009999, "device(\"room-sensor\").Pressure": 99.9 } },
+        { "tick": 12, "set": { "device(\"room-sensor\").Pressure": 101 } },
+        { "tick": 15, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.010001 } }
       ],
       "expect": [
         { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 2 },
-        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 4 },
-        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 4 },
         { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 6 },
         { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 7 },
-        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 10 },
-        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 12 },
-        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 14 }
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 9 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 13 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 14 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 16 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 18 }
       ]
     },
     {
