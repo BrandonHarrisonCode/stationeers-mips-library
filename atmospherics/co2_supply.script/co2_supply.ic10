@@ -5,6 +5,7 @@ alias StatusLED d3
 
 define StartRatio 0.02
 define StopRatio 0.03
+define PressureAlarmRatio 0.01
 define OutwardMode 0
 define MaxRoomPressure 100 # kPa
 define MaxRoomTemperature 303.15 # K (30 C)
@@ -38,11 +39,12 @@ demandOff:
     move Demand 0
 
 checkRoomPressure:
+    slt r1 r0 PressureAlarmRatio
     l r0 RoomSensor Temperature
     slt TemperatureSafe r0 MaxRoomTemperature
     l r0 RoomSensor Pressure
     sge r0 r0 MaxRoomPressure
-    and Alarm r0 Demand
+    and Alarm r0 r1
     j checkPipe
 
 sensorMissing:

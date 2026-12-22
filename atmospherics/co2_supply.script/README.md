@@ -41,11 +41,10 @@ stops running, it cannot turn the vent off.
 
 The LED blinks red when the analyzer reports no CO2 or no pipe pressure, even
 when the room does not currently request CO2. It also blinks when CO2 is
-requested and the room sensor reads at least 100 kPa, where the vent's pressure
-limit can prevent flow. A request remains active between 2% and 3% after
-starting, so the pressure alarm can occur within that range. The LED is turned
-off when neither alarm applies. The temperature cutoff and missing sensors are
-not themselves LED alarms;
+below 1% and the room sensor reads at least 100 kPa, where the vent's pressure
+limit can prevent flow. At exactly 1% or higher, pressure alone does not raise
+an alarm. The LED is turned off when neither alarm applies. The temperature
+cutoff and missing sensors are not themselves LED alarms;
 if the LED or controller loses power or disconnects, its status cannot be
 controlled. Place the sensor in the same room as the vent so its pressure
 reading represents the vent's surroundings.
@@ -76,7 +75,8 @@ ic10 test atmospherics/co2_supply.script/tests
 `tests/co2_supply.ictest` uses `tests/simulation.icsim` to check hysteresis,
 continuous operation, outward mode, the pressure setting, the temperature
 cutoff and recovery, supply loss and return, and LED alarms and shutoff. The
-simulation tests the settings, not physical pressure or heat-transfer behavior.
+pressure alarm tests include the 1% and 100 kPa boundaries. The simulation tests
+the settings, not physical pressure or heat-transfer behavior.
 `tests/missing-inputs.ictest` uses `tests/simulation-missing-inputs.icsim` to
 check that a missing room sensor or pipe analyzer turns its vent and LED off
 when no alarm is active.
