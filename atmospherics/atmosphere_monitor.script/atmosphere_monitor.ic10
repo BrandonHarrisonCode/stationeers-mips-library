@@ -1,0 +1,128 @@
+sbn HASH("ModularDeviceLEDdisplay2") HASH("O2.%") Mode 0
+sbn HASH("ModularDeviceLEDdisplay2") HASH("CO2.%") Mode 0
+sbn HASH("ModularDeviceLEDdisplay2") HASH("N2.%") Mode 0
+sbn HASH("ModularDeviceLEDdisplay2") HASH("Tox.%") Mode 0
+sbn HASH("ModularDeviceLEDdisplay2") HASH("T.%") Mode 4
+sbn HASH("ModularDeviceLEDdisplay2") HASH("P.%") Mode 14
+ss d1 0 Mode 1
+start:
+yield
+bdns d0 missing
+l r15 d0 Pressure
+bnan r15 missing
+l r7 d0 RatioNitrousOxide
+bnan r7 missing
+move r14 0
+move r13 0
+mul r0 r7 r15
+sge r8 r0 1
+sgt r0 r0 5
+add r8 r8 r0
+move r6 64
+jal toxic
+l r7 d0 RatioMethane
+bnan r7 missing
+mul r0 r7 r15
+sge r8 r0 0.1
+sge r0 r0 0.5
+add r8 r8 r0
+move r6 8
+jal toxic
+l r7 d0 RatioPollutant
+bnan r7 missing
+mul r0 r7 r15
+sge r8 r0 0.1
+sge r0 r0 0.5
+add r8 r8 r0
+move r6 16
+jal toxic
+l r7 d0 RatioHydrogen
+bnan r7 missing
+mul r0 r7 r15
+sgt r8 r0 0
+sgt r0 r0 0.1
+add r8 r8 r0
+move r6 16384
+jal toxic
+mul r0 r13 100
+sbn HASH("ModularDeviceLEDdisplay2") HASH("Tox.%") Setting r0
+move r8 r14
+jal color
+sbn HASH("ModularDeviceLightSmall") HASH("Tox.LED") Color r0
+move r11 r14
+select r10 r14 r12 -1
+l r7 d0 RatioOxygen
+bnan r7 missing
+mul r0 r7 100
+sbn HASH("ModularDeviceLEDdisplay2") HASH("O2.%") Setting r0
+mul r0 r7 r15
+slt r8 r0 20
+slt r0 r0 16
+add r8 r8 r0
+move r6 1
+jal gas
+sbn HASH("ModularDeviceLightSmall") HASH("O2.LED") Color r0
+l r7 d0 RatioCarbonDioxide
+bnan r7 missing
+mul r0 r7 100
+sbn HASH("ModularDeviceLEDdisplay2") HASH("CO2.%") Setting r0
+move r6 4
+jal percent
+sbn HASH("ModularDeviceLightSmall") HASH("CO2.LED") Color r0
+l r7 d0 RatioNitrogen
+bnan r7 missing
+mul r0 r7 100
+sbn HASH("ModularDeviceLEDdisplay2") HASH("N2.%") Setting r0
+move r6 2
+jal percent
+sbn HASH("ModularDeviceLightSmall") HASH("N2.LED") Color r0
+s db Setting r10
+l r0 d0 Temperature
+bnan r0 missing
+sub r0 r0 273.15
+sbn HASH("ModularDeviceLEDdisplay2") HASH("T.%") Setting r0
+sub r8 r0 25
+abs r8 r8
+sgt r0 r8 5
+sgt r8 r8 15
+add r8 r8 r0
+jal color
+sbn HASH("ModularDeviceLightSmall") HASH("T.LED") Color r0
+mul r0 r15 1000
+sbn HASH("ModularDeviceLEDdisplay2") HASH("P.%") Setting r0
+slt r8 r15 50
+sgt r0 r15 100
+or r8 r8 r0
+slt r0 r15 30
+sgt r1 r15 150
+or r0 r0 r1
+add r8 r8 r0
+jal color
+sbn HASH("ModularDeviceLightSmall") HASH("P.LED") Color r0
+j start
+toxic:
+sgt r0 r7 r13
+mul r0 r0 0.5 # Break ties without changing severity priority.
+add r0 r0 r8
+sgt r0 r0 r14
+select r14 r0 r8 r14
+select r13 r0 r7 r13
+select r12 r0 r6 r12
+j ra
+percent:
+slt r8 r7 0.02
+slt r0 r7 0.01
+add r8 r8 r0
+gas:
+sgt r0 r8 r11
+select r11 r0 r8 r11
+select r10 r0 r6 r10
+color:
+select r0 r8 5 2
+seq r1 r8 2
+select r0 r1 4 r0
+j ra
+missing:
+s db Setting -1
+sbn HASH("ModularDeviceLightSmall") HASH("Tox.LED") Color 4
+j start

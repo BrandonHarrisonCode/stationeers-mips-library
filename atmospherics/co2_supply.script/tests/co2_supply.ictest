@@ -67,11 +67,11 @@
       "maxTicks": 8,
       "initial": {
         "device(\"pipe-analyzer\").RatioCarbonDioxide": 0,
-        "device(\"room-sensor\").Pressure": 120
+        "device(\"room-sensor\").Pressure": 100
       },
       "timeline": [
         { "tick": 3, "set": { "device(\"pipe-analyzer\").RatioCarbonDioxide": 1 } },
-        { "tick": 5, "set": { "device(\"room-sensor\").Pressure": 100 } }
+        { "tick": 5, "set": { "device(\"room-sensor\").Pressure": 90 } }
       ],
       "expect": [
         { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 2 },
@@ -86,9 +86,9 @@
       "focusProgram": "controller-program",
       "maxTicks": 15,
       "timeline": [
-        { "tick": 3, "set": { "device(\"room-sensor\").Pressure": 120, "device(\"room-sensor\").RatioCarbonDioxide": 0.025 } },
-        { "tick": 6, "set": { "device(\"room-sensor\").Pressure": 119.9 } },
-        { "tick": 9, "set": { "device(\"room-sensor\").Pressure": 121 } },
+        { "tick": 3, "set": { "device(\"room-sensor\").Pressure": 100, "device(\"room-sensor\").RatioCarbonDioxide": 0.025 } },
+        { "tick": 6, "set": { "device(\"room-sensor\").Pressure": 99.9 } },
+        { "tick": 9, "set": { "device(\"room-sensor\").Pressure": 101 } },
         { "tick": 11, "set": { "device(\"room-sensor\").RatioCarbonDioxide": 0.03 } }
       ],
       "expect": [
@@ -100,6 +100,20 @@
         { "expression": "device(\"status-led\").On", "expected": 1, "atTick": 10 },
         { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 12 },
         { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 14 }
+      ]
+    },
+    {
+      "name": "allows supply below the monitoring board's green temperature and pressure ranges",
+      "focusProgram": "controller-program",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"room-sensor\").Pressure": 49,
+        "device(\"room-sensor\").Temperature": 292.15
+      },
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"vent\").PressureExternal", "expected": 100, "atTick": 2 },
+        { "expression": "device(\"status-led\").On", "expected": 0, "atTick": 2 }
       ]
     },
     {
@@ -142,8 +156,8 @@
         { "expression": "device(\"vent\").On", "expected": 1, "atTick": 14 },
         { "expression": "device(\"vent\").On", "expected": 0, "atTick": 16 },
         { "expression": "device(\"vent\").Mode", "expected": 0, "atTick": 2 },
-        { "expression": "device(\"vent\").PressureExternal", "expected": 120, "atTick": 2 },
-        { "expression": "device(\"vent\").PressureExternal", "expected": 120, "atTick": 6 }
+        { "expression": "device(\"vent\").PressureExternal", "expected": 100, "atTick": 2 },
+        { "expression": "device(\"vent\").PressureExternal", "expected": 100, "atTick": 6 }
       ]
     },
     {

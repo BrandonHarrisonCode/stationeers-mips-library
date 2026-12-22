@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "monitor", "path": "../atmosphere_monitor.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "controller", "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "fields": { "Setting": 64 },
+      "ic": { "pins": { "d1": "console" } },
+      "programId": "monitor"
+    },
+    {
+      "id": "console", "prefab": "StructureConsole",
+      "connections": { "0": "data" }, "slots": { "0": { "Occupied": 1, "Mode": 0 } }
+    }
+  ]
+}

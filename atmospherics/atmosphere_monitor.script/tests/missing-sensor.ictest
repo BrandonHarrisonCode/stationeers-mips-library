@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-missing-sensor.icsim",
+  "cases": [
+    {
+      "name": "clears a stale gas indication when the sensor pin is missing",
+      "focusProgram": "monitor",
+      "maxTicks": 5,
+      "expect": [
+        { "eventually": "device(\"controller\").Setting == -1", "withinTicks": 4 }
+      ]
+    }
+  ]
+}

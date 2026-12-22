@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "cases": [
+    {
+      "name": "safe atmosphere leaves the hash display blank and configures gas mode",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "expect": [
+        { "expression": "device(\"controller\").Setting", "expected": -1, "atTick": 6 },
+        { "expression": "device(\"console\").slot[0].Mode", "expected": 1, "atTick": 6 }
+      ]
+    },
+    {
+      "name": "oxygen at 20 kPa is green",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.2 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": -1, "atTick": 6 }]
+    },
+    {
+      "name": "oxygen at 16 kPa is yellow and takes priority over yellow CO2",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.16, "device(\"sensor\").RatioCarbonDioxide": 0.01 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 1, "atTick": 6 }]
+    },
+    {
+      "name": "red CO2 takes priority over yellow oxygen",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.16, "device(\"sensor\").RatioCarbonDioxide": 0.0099 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 4, "atTick": 6 }]
+    },
+    {
+      "name": "CO2 takes priority over nitrogen at the same severity",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioCarbonDioxide": 0.01, "device(\"sensor\").RatioNitrogen": 0.01 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 4, "atTick": 6 }]
+    },
+    {
+      "name": "nitrogen below 1 percent is red",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.16, "device(\"sensor\").RatioNitrogen": 0.0099 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 2, "atTick": 6 }]
+    },
+    {
+      "name": "fractional nitrogen percent still uses the unscaled alarm threshold",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioNitrogen": 0.00303 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 2, "atTick": 6 }]
+    },
+    {
+      "name": "yellow toxicant loses to red oxygen",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.159, "device(\"sensor\").RatioMethane": 0.001 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 1, "atTick": 6 }]
+    },
+    {
+      "name": "red methane beats a more concentrated yellow nitrous oxide and red oxygen",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.1, "device(\"sensor\").RatioNitrousOxide": 0.04, "device(\"sensor\").RatioMethane": 0.005 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 8, "atTick": 6 }]
+    },
+    {
+      "name": "pollutant without other toxicants selects pollutant and clears when green",
+      "focusProgram": "monitor", "maxTicks": 14,
+      "initial": { "device(\"sensor\").RatioPollutant": 0.006 },
+      "timeline": [{ "tick": 7, "set": { "device(\"sensor\").RatioPollutant": 0.0005 } }],
+      "expect": [
+        { "expression": "device(\"controller\").Setting", "expected": 16, "atTick": 6 },
+        { "expression": "device(\"controller\").Setting", "expected": -1, "atTick": 13 }
+      ]
+    },
+    {
+      "name": "highest concentration breaks equal toxicant severity",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioMethane": 0.006, "device(\"sensor\").RatioPollutant": 0.007 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 16, "atTick": 6 }]
+    },
+    {
+      "name": "nitrous oxide at 5 kPa is yellow",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.159, "device(\"sensor\").RatioNitrousOxide": 0.05 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 1, "atTick": 6 }]
+    },
+    {
+      "name": "nitrous oxide above 5 kPa is red",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.159, "device(\"sensor\").RatioNitrousOxide": 0.0501 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 64, "atTick": 6 }]
+    },
+    {
+      "name": "hydrogen at 0.1 kPa is yellow",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.159, "device(\"sensor\").RatioHydrogen": 0.001 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 1, "atTick": 6 }]
+    },
+    {
+      "name": "hydrogen above 0.1 kPa is red",
+      "focusProgram": "monitor", "maxTicks": 8,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.159, "device(\"sensor\").RatioHydrogen": 0.00101 },
+      "expect": [{ "expression": "device(\"controller\").Setting", "expected": 16384, "atTick": 6 }]
+    },
+    {
+      "name": "clears a toxicant alarm when its remaining concentration is green",
+      "focusProgram": "monitor", "maxTicks": 14,
+      "initial": { "device(\"sensor\").RatioMethane": 0.005 },
+      "timeline": [{ "tick": 7, "set": { "device(\"sensor\").RatioMethane": 0.0005 } }],
+      "expect": [
+        { "expression": "device(\"controller\").Setting", "expected": 8, "atTick": 6 },
+        { "expression": "device(\"controller\").Setting", "expected": -1, "atTick": 13 }
+      ]
+    },
+    {
+      "name": "clears a gas alarm when the atmosphere recovers",
+      "focusProgram": "monitor", "maxTicks": 14,
+      "initial": { "device(\"sensor\").RatioOxygen": 0.1 },
+      "timeline": [{ "tick": 7, "set": { "device(\"sensor\").RatioOxygen": 0.21 } }],
+      "expect": [
+        { "expression": "device(\"controller\").Setting", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"controller\").Setting", "expected": -1, "atTick": 13 }
+      ]
+    }
+  ]
+}

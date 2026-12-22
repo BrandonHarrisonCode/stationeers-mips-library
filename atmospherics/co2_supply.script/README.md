@@ -20,7 +20,8 @@ Assign the housing pins:
 | d3 | Status LED (optional) |
 
 Turn on the pipe analyzer and housing. The controller sets the vent to outward
-mode and sets its external pressure limit to 120 kPa. It leaves the vent on
+mode and sets its external pressure limit to 100 kPa, the upper green limit on
+the atmosphere monitor. It leaves the vent on
 continuously while CO2 is requested and available and the room is below 30 C;
 it does not pulse or set a flow rate. The vent itself stops flowing at its
 external pressure limit.
@@ -40,7 +41,7 @@ stops running, it cannot turn the vent off.
 
 The LED blinks red when the analyzer reports no CO2 or no pipe pressure, even
 when the room does not currently request CO2. It also blinks when CO2 is
-requested and the room sensor reads at least 120 kPa, where the vent's pressure
+requested and the room sensor reads at least 100 kPa, where the vent's pressure
 limit can prevent flow. A request remains active between 2% and 3% after
 starting, so the pressure alarm can occur within that range. The LED is turned
 off when neither alarm applies. The temperature cutoff and missing sensors are
@@ -49,10 +50,16 @@ if the LED or controller loses power or disconnects, its status cannot be
 controlled. Place the sensor in the same room as the vent so its pressure
 reading represents the vent's surroundings.
 
-The vent releases the **entire pipe mixture**, not just CO2. Use a clean
-supply and monitor room pressure, temperature, and gas composition. The 120 kPa
-vent limit is not a comprehensive overpressure safeguard, and the controller
-cannot prevent CO2 overshoot between readings. The thresholds are fractions of
+The vent releases the **entire pipe mixture**, not just CO2. Control supply
+composition and temperature separately, and monitor room pressure, temperature,
+and gas composition. The controller allows supply below 50 kPa and below 20 C
+so the room can recover. Its existing 30 C cutoff is already within the
+atmosphere monitor's green range.
+
+The 100 kPa limit and temperature cutoff cannot guarantee that all monitor LEDs
+stay green: gas mixing, nitrogen dilution, external equipment, and delays
+between readings can change conditions or cause overshoot. The controller does
+not check incoming gas temperature or purity. The thresholds are fractions of
 the room atmosphere, not CO2 partial-pressure targets; check that they are
 suitable for the room's pressure and occupants.
 
