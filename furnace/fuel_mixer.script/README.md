@@ -25,9 +25,10 @@ measured ratios; it does not compensate for mixed or diluted supplies.
 `InputMinPressure` defaults to 500 kPa; the mixer turns off when either input
 pressure is at or below that threshold.
 
-Set the IC's `Setting` property as the output pressure limit. The script enables
-the mixer only while the output pressure is below this value. Lock the mixer;
-the script locks it on startup and should not need a separate lock setting.
+Set `OutputMaxPressure` in the script to the desired output pressure limit
+(default 8000 kPa). The script enables the mixer only while the output pressure
+is below this value. The housing's `Setting` is now used for status rather than
+the pressure limit. The script locks the mixer on startup.
 
 The supported ratios are:
 
@@ -57,6 +58,25 @@ Run the IC continuously. It yields before every pass and samples the two inputs
 and output each pass. Either input may contain fuel or oxidizer. The program
 does not add an input; it only controls the mixer setting and on state.
 
+Read the numeric status from the IC housing's `Setting`:
+
+| Code | Status |
+| --- | --- |
+| 0 | All script checks pass; the mixer is commanded on. |
+| 1 | Input 1 pressure is at or below `InputMinPressure`. |
+| 2 | Input 2 pressure is at or below `InputMinPressure`. |
+| 3 | Calculated mixture temperature is at or above the combustion threshold. |
+| 4 | Output temperature is at or above the combustion threshold. |
+| 5 | Output pressure is at or above `OutputMaxPressure`. |
+
+When multiple checks fail, the script reports one code, in this order: input 1,
+input 2, output pressure, calculated mixture temperature, output temperature.
+Temperature codes are suppressed when `PreventCombustion` is 0. Status 0 means
+the script is commanding the mixer on, not that flow is guaranteed: power,
+connections, gas supply, mixer function, and other in-game conditions still
+matter. A missing or incorrect pin can stop the IC before it updates the status;
+check the housing for errors and verify the pins if the value does not update.
+
 The simulator explicitly supplies pressures, temperatures, and gas ratios. It
 does not model pipe flow, gas condensation, combustion, or in-game temperature
 transfer.
@@ -77,11 +97,11 @@ ic10 check furnace/fuel_mixer.script
 ic10 test furnace/fuel_mixer.script/tests
 ```
 
-`tests/fuel_mixer.ictest` uses `tests/simulation.icsim` to verify low-input
-pressure shutdown and the methane/hydrogen fuel combinations with oxygen,
-nitrous oxide, and ozone, including reversed inputs and the default temperature
-interlock. The test fixture supplies an output-pressure limit of 1000 kPa and an
-output pressure of 500 kPa.
+`tests/fuel_mixer.ictest` uses `tests/simulation.icsim` to verify pressure and
+temperature status codes, priority, recovery, and the methane/hydrogen fuel
+combinations with oxygen, nitrous oxide, and ozone, including reversed inputs and
+the default temperature interlock. The fixture supplies an output pressure of
+500 kPa; the script's configured limit is 8000 kPa.
 
 To test `PreventCombustion` set to 0, run:
 

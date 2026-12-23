@@ -12,7 +12,52 @@
       },
       "expect": [
         { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 },
-        { "expression": "device(\"mixer\").Lock", "expected": 1, "atTick": 2 }
+        { "expression": "device(\"mixer\").Lock", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 1, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "reports input pressure thresholds and resumes when both recover",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"input-one\").RatioMethane": 1,
+        "device(\"input-two\").RatioOxygen": 1,
+        "device(\"input-one\").Pressure": 500,
+        "device(\"input-two\").Pressure": 500
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"input-one\").Pressure": 501 } },
+        { "tick": 5, "set": { "device(\"input-two\").Pressure": 501 } }
+      ],
+      "expect": [
+        { "expression": "device(\"controller\").Setting", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 2, "atTick": 4 },
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"controller\").Setting", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 6 }
+      ]
+    },
+    {
+      "name": "reports output pressure limit before temperature and resumes below it",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"input-one\").RatioMethane": 1,
+        "device(\"input-two\").RatioOxygen": 1,
+        "device(\"output\").Pressure": 8000,
+        "device(\"output\").Temperature": 573.15
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"output\").Pressure": 7999 } },
+        { "tick": 5, "set": { "device(\"output\").Temperature": 573 } }
+      ],
+      "expect": [
+        { "expression": "device(\"controller\").Setting", "expected": 5, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 4, "atTick": 4 },
+        { "expression": "device(\"controller\").Setting", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 6 }
       ]
     },
     {
@@ -151,8 +196,30 @@
       ],
       "expect": [
         { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 3, "atTick": 2 },
         { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"controller\").Setting", "expected": 0, "atTick": 4 },
         { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 6 }
+      ]
+    },
+    {
+      "name": "reports calculated temperature before output temperature",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"input-one\").RatioMethane": 1,
+        "device(\"input-two\").RatioOxygen": 1,
+        "device(\"input-one\").Temperature": 573.15,
+        "device(\"input-two\").Temperature": 573.15,
+        "device(\"output\").Temperature": 573.15
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"input-one\").Temperature": 573, "device(\"input-two\").Temperature": 573 } }
+      ],
+      "expect": [
+        { "expression": "device(\"controller\").Setting", "expected": 3, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 4, "atTick": 4 },
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 4 }
       ]
     },
     {
@@ -169,6 +236,7 @@
       ],
       "expect": [
         { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 4, "atTick": 2 },
         { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 4 }
       ]
     },

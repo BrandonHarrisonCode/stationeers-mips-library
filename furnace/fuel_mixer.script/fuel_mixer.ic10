@@ -1,6 +1,7 @@
 # +--------------------------------------------------------------------------------------+
-# | CONFIGURATION: edit the value below                                                  |
+# | CONFIGURATION: edit the values below                                                 |
 define InputMinPressure 500 # kPa | >= 0 | Minimum pressure on both input analyzers      |
+define OutputMaxPressure 8000 # kPa | > 0 | Output pressure limit                        |
 define PreventCombustion 1 # unitless | 0; nonzero | Allow; block hot mixtures           |
 # +--------------------------------------------------------------------------------------+
 # | PINS: set these pins on the housing before startup                                   |
@@ -9,8 +10,14 @@ alias PATInput2 d1 #                                                            
 alias PATOutput d2 #                                                                     |
 alias Mixer d3 #                                                                         |
 # +--------------------------------------------------------------------------------------+
-
-
+# | STATUS: IC housing Setting                                                           |
+# | 0 - Mixer commanded on                                                               |
+# | 1 - Input 1 pressure too low                                                         |
+# | 2 - Input 2 pressure too low                                                         |
+# | 3 - Calculated mixture temperature too high                                          |
+# | 4 - Measured output temperature too high                                             |
+# | 5 - Output pressure limit reached                                                    |
+# +--------------------------------------------------------------------------------------+
 alias FuelInput r5
 alias OxidizerInput r6
 alias MixRatio r7
@@ -22,29 +29,31 @@ alias OutputTempCalc r12
 alias CombustTemp r13
 alias IsNos r14
 alias FuelScore r15
-
 s Mixer Lock 1
 Start:
 yield
 l r0 PATInput1 Pressure
 l r1 PATInput2 Pressure
-min r0 r1 r0
-brgt r0 InputMinPressure 3
+sgt r0 r0 InputMinPressure
+sgt r1 r1 InputMinPressure
+seqz r0 r0
+seqz r1 r1
+mul r1 r1 2
+select r0 r0 1 r1
+beqz r0 InputsReady
+s db Setting r0
 s Mixer On 0
 j Start
-
+InputsReady:
 l r0 PATInput1 RatioMethane
 l r1 PATInput1 RatioHydrogen
 add r0 r0 r1
 move FuelScore r0
-
 l r0 PATInput2 RatioMethane
 l r1 PATInput2 RatioHydrogen
 add r0 r0 r1
-
 sgt FuelInput r0 FuelScore
 seqz OxidizerInput FuelInput
-
 l r0 PATInput1 RatioMethane
 l r1 PATInput1 RatioHydrogen
 l r2 PATInput2 RatioMethane
@@ -54,7 +63,6 @@ select r1 FuelInput r3 r1
 move FuelType 1
 sgt r2 r1 r0
 select FuelType r2 2 FuelType
-
 l r0 PATInput1 RatioOxygen
 l r1 PATInput1 RatioNitrousOxide
 l r2 PATInput1 RatioOzone
@@ -70,7 +78,6 @@ select OxidizerType r3 2 OxidizerType
 select r0 r3 r1 r0
 sgt r3 r2 r0
 select OxidizerType r3 3 OxidizerType
-
 move MixRatio 0.5
 seq r0 OxidizerType 1
 select MixRatio r0 0.6666666667 MixRatio
@@ -106,13 +113,16 @@ select CombustTemp r0 423.15 CombustTemp
 slt r0 OutputTempCalc CombustTemp
 l r1 PATOutput Temperature
 slt r1 r1 CombustTemp
-and r0 r0 r1
-seqz r1 PreventCombustion
-or r0 r0 r1
+seqz r0 r0
+seqz r1 r1
+mul r1 r1 4
+select r0 r0 3 r1
+select r0 PreventCombustion r0 0
 
 l r1 PATOutput Pressure
-l r2 db Setting
-slt r1 r1 r2
-and r0 r0 r1
-s Mixer On r0
+slt r1 r1 OutputMaxPressure
+select r0 r1 r0 5
+seqz r1 r0
+s db Setting r0
+s Mixer On r1
 j Start

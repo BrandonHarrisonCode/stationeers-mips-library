@@ -31,7 +31,8 @@ cat > "$tmp/tests/disabled.ictest" <<'EOF'
         "device(\"output\").Temperature": 600
       },
       "expect": [
-        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 2 }
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 0, "atTick": 2 }
       ]
     },
     {
@@ -41,11 +42,12 @@ cat > "$tmp/tests/disabled.ictest" <<'EOF'
       "initial": {
         "device(\"input-one\").RatioMethane": 1,
         "device(\"input-two\").RatioOxygen": 1,
-        "device(\"output\").Pressure": 1000,
+        "device(\"output\").Pressure": 8000,
         "device(\"output\").Temperature": 600
       },
       "expect": [
-        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 }
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"controller\").Setting", "expected": 5, "atTick": 2 }
       ]
     }
   ]

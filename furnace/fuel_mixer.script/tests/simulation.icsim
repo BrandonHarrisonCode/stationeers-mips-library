@@ -22,7 +22,7 @@
           "d3": "mixer"
         }
       },
-      "fields": { "Setting": 1000 },
+      "fields": { "Setting": 0 },
       "programId": "fuel-mixer"
     },
     {
