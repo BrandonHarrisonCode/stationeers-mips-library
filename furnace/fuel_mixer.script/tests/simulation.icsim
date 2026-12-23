@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "fuel-mixer", "path": "../fuel_mixer.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" },
+    { "id": "input-one-pipe", "kind": "gas" },
+    { "id": "input-two-pipe", "kind": "gas" },
+    { "id": "output-pipe", "kind": "gas" }
+  ],
+  "devices": [
+    {
+      "id": "controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": {
+        "pins": {
+          "d0": "input-one",
+          "d1": "input-two",
+          "d2": "output",
+          "d3": "mixer"
+        }
+      },
+      "fields": { "Setting": 1000 },
+      "programId": "fuel-mixer"
+    },
+    {
+      "id": "input-one",
+      "prefab": "StructurePipeAnalysizer",
+      "connections": { "0": "data" },
+      "fields": {
+        "Pressure": 1000,
+        "Temperature": 300,
+        "RatioMethane": 0,
+        "RatioHydrogen": 0,
+        "RatioOxygen": 0,
+        "RatioNitrousOxide": 0,
+        "RatioOzone": 0
+      }
+    },
+    {
+      "id": "input-two",
+      "prefab": "StructurePipeAnalysizer",
+      "connections": { "0": "data" },
+      "fields": {
+        "Pressure": 1000,
+        "Temperature": 300,
+        "RatioMethane": 0,
+        "RatioHydrogen": 0,
+        "RatioOxygen": 0,
+        "RatioNitrousOxide": 0,
+        "RatioOzone": 0
+      }
+    },
+    {
+      "id": "output",
+      "prefab": "StructurePipeAnalysizer",
+      "connections": { "0": "data" },
+      "fields": {
+        "Pressure": 500,
+        "Temperature": 300,
+        "RatioMethane": 0,
+        "RatioHydrogen": 0,
+        "RatioOxygen": 0,
+        "RatioNitrousOxide": 0,
+        "RatioOzone": 0
+      }
+    },
+    {
+      "id": "mixer",
+      "prefab": "StructureGasMixer",
+      "connections": {
+        "0": "output-pipe",
+        "1": "input-two-pipe",
+        "2": "input-one-pipe",
+        "3": "data"
+      },
+      "fields": { "Lock": 0, "On": 1, "Setting": 50 }
+    }
+  ]
+}

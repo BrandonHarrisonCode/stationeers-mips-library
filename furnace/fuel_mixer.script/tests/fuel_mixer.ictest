@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "cases": [
+    {
+      "name": "turns off below the minimum input pressure",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").Pressure": 499,
+        "device(\"input-two\").Pressure": 1000
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"mixer\").Lock", "expected": 1, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "sets methane oxygen mixture",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioMethane": 1,
+        "device(\"input-two\").RatioOxygen": 1
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").Setting", "expected": 66.666666670000, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "sets methane nitrous oxide mixture",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioMethane": 1,
+        "device(\"input-two\").RatioNitrousOxide": 1
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").Setting", "expected": 50, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "sets methane ozone mixture",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioMethane": 1,
+        "device(\"input-two\").RatioOzone": 1
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").Setting", "expected": 60, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "sets hydrogen oxygen mixture",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioOxygen": 1,
+        "device(\"input-two\").RatioHydrogen": 1
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").Setting", "expected": 33.33333333, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "sets hydrogen nitrous oxide mixture",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioHydrogen": 1,
+        "device(\"input-two\").RatioNitrousOxide": 1
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").Setting", "expected": 50, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "sets hydrogen ozone mixture",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioHydrogen": 1,
+        "device(\"input-two\").RatioOzone": 1
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").Setting", "expected": 75, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "reverses methane ozone setting when the oxidizer is on the first input",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioOzone": 1,
+        "device(\"input-two\").RatioMethane": 1
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").Setting", "expected": 40, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "reverses hydrogen ozone setting when the oxidizer is on the first input",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioOzone": 1,
+        "device(\"input-two\").RatioHydrogen": 1
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").Setting", "expected": 25, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "adjusts a reversed mixture for different input temperatures",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioOxygen": 1,
+        "device(\"input-two\").RatioHydrogen": 1,
+        "device(\"input-one\").Temperature": 300,
+        "device(\"input-two\").Temperature": 600
+      },
+      "expect": [
+        { "always": "device(\"mixer\").Setting > 19.999" },
+        { "eventually": "device(\"mixer\").Setting < 20.001", "withinTicks": 3 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 3 }
+      ]
+    },
+    {
+      "name": "blocks and resumes at the calculated mixture temperature threshold",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"input-one\").RatioMethane": 1,
+        "device(\"input-two\").RatioOxygen": 1,
+        "device(\"input-one\").Temperature": 573.15,
+        "device(\"input-two\").Temperature": 573.15
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"input-one\").Temperature": 573, "device(\"input-two\").Temperature": 573 } },
+        { "tick": 5, "set": { "device(\"input-one\").Temperature": 574, "device(\"input-two\").Temperature": 574 } }
+      ],
+      "expect": [
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 6 }
+      ]
+    },
+    {
+      "name": "blocks and resumes at the output temperature threshold",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"input-one\").RatioHydrogen": 1,
+        "device(\"input-two\").RatioNitrousOxide": 1,
+        "device(\"output\").Temperature": 323.15
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"output\").Temperature": 323.14 } }
+      ],
+      "expect": [
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 4 }
+      ]
+    },
+    {
+      "name": "applies the ozone output temperature threshold",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"input-one\").RatioMethane": 1,
+        "device(\"input-two\").RatioOzone": 1,
+        "device(\"output\").Temperature": 423.15
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"output\").Temperature": 423.14 } }
+      ],
+      "expect": [
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"mixer\").On", "expected": 1, "atTick": 4 }
+      ]
+    },
+    {
+      "name": "blocks methane and ozone at the calculated temperature threshold",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioMethane": 1,
+        "device(\"input-two\").RatioOzone": 1,
+        "device(\"input-one\").Temperature": 423.15,
+        "device(\"input-two\").Temperature": 423.15
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "blocks hydrogen and ozone at the calculated temperature threshold",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioHydrogen": 1,
+        "device(\"input-two\").RatioOzone": 1,
+        "device(\"input-one\").Temperature": 423.15,
+        "device(\"input-two\").Temperature": 423.15
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "blocks nitrous oxide at the calculated temperature threshold",
+      "focusProgram": "fuel-mixer",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"input-one\").RatioHydrogen": 1,
+        "device(\"input-two\").RatioNitrousOxide": 1,
+        "device(\"input-one\").Temperature": 323.15,
+        "device(\"input-two\").Temperature": 323.15
+      },
+      "expect": [
+        { "expression": "device(\"mixer\").On", "expected": 0, "atTick": 2 }
+      ]
+    }
+  ]
+}
