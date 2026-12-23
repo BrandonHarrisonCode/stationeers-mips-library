@@ -2,14 +2,19 @@
 
 ## Configuration style
 
-When practical, place user-configurable values at the top of the script and
-frame them with an ASCII-art box. Give each value an inline comment in the
-format `# unit | range | description` (use `unitless` when appropriate),
-following the style of the filtration controller. Specify meaningful ranges
-without implying they are enforced; use clear comparisons for values with
-distinct behaviors. Do not sacrifice functionality to fit the box or
-comments within IC10 line or byte limits; omit or simplify them when
-necessary. Maintain the box's alignment when editing its contents.
+When practical, place user-configurable values in an ASCII-art box at the very
+top of the script. Put the actual definitions inside the box, with inline
+comments in the format `# unit | range | description` (use `unitless` when
+appropriate), as in the filtration controller. Specify meaningful ranges without
+implying they are enforced; use clear comparisons for values with distinct
+behaviors.
+
+When devices require housing pin assignments, extend the box with a separate
+`PINS` section containing the pin aliases, as in the fuel mixer. Align all
+right-hand border pipes vertically, including those in inline comments, and
+keep the box aligned when editing its contents. Do not sacrifice functionality
+to fit the box or comments within IC10 line or byte limits; omit or simplify
+them when necessary.
 
 ## Script package layout
 

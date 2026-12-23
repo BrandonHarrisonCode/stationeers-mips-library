@@ -1,0 +1,118 @@
+# +--------------------------------------------------------------------------------------+
+# | CONFIGURATION: edit the value below                                                  |
+define InputMinPressure 500 # kPa | >= 0 | Minimum pressure on both input analyzers      |
+define PreventCombustion 1 # unitless | 0; nonzero | Allow; block hot mixtures           |
+# +--------------------------------------------------------------------------------------+
+# | PINS: set these pins on the housing before startup                                   |
+alias PATInput1 d0 #                                                                     |
+alias PATInput2 d1 #                                                                     |
+alias PATOutput d2 #                                                                     |
+alias Mixer d3 #                                                                         |
+# +--------------------------------------------------------------------------------------+
+
+
+alias FuelInput r5
+alias OxidizerInput r6
+alias MixRatio r7
+alias FuelType r8
+alias OxidizerType r9
+alias Temp1 r10
+alias Temp2 r11
+alias OutputTempCalc r12
+alias CombustTemp r13
+alias IsNos r14
+alias FuelScore r15
+
+s Mixer Lock 1
+Start:
+yield
+l r0 PATInput1 Pressure
+l r1 PATInput2 Pressure
+min r0 r1 r0
+brgt r0 InputMinPressure 3
+s Mixer On 0
+j Start
+
+l r0 PATInput1 RatioMethane
+l r1 PATInput1 RatioHydrogen
+add r0 r0 r1
+move FuelScore r0
+
+l r0 PATInput2 RatioMethane
+l r1 PATInput2 RatioHydrogen
+add r0 r0 r1
+
+sgt FuelInput r0 FuelScore
+seqz OxidizerInput FuelInput
+
+l r0 PATInput1 RatioMethane
+l r1 PATInput1 RatioHydrogen
+l r2 PATInput2 RatioMethane
+l r3 PATInput2 RatioHydrogen
+select r0 FuelInput r2 r0
+select r1 FuelInput r3 r1
+move FuelType 1
+sgt r2 r1 r0
+select FuelType r2 2 FuelType
+
+l r0 PATInput1 RatioOxygen
+l r1 PATInput1 RatioNitrousOxide
+l r2 PATInput1 RatioOzone
+l r3 PATInput2 RatioOxygen
+l r14 PATInput2 RatioNitrousOxide
+l r15 PATInput2 RatioOzone
+select r0 OxidizerInput r3 r0
+select r1 OxidizerInput r14 r1
+select r2 OxidizerInput r15 r2
+move OxidizerType 1
+sgt r3 r1 r0
+select OxidizerType r3 2 OxidizerType
+select r0 r3 r1 r0
+sgt r3 r2 r0
+select OxidizerType r3 3 OxidizerType
+
+move MixRatio 0.5
+seq r0 OxidizerType 1
+select MixRatio r0 0.6666666667 MixRatio
+seq r0 FuelType 2
+select r1 r0 0.75 0.6
+seq r0 OxidizerType 3
+select MixRatio r0 r1 MixRatio
+sub r0 1 MixRatio
+select MixRatio FuelInput r0 MixRatio
+
+l Temp1 PATInput1 Temperature
+l Temp2 PATInput2 Temperature
+sub r0 1 MixRatio
+mul r0 r0 Temp2
+mul r1 Temp1 MixRatio
+add r0 r0 r1
+div MixRatio r1 r0
+
+mul r0 Temp1 MixRatio
+mul r1 Temp2 MixRatio
+sub r0 r1 r0
+add r0 r0 Temp1
+mul r1 Temp1 Temp2
+div OutputTempCalc r1 r0
+
+mul r0 MixRatio 100
+s Mixer Setting r0
+
+seq IsNos OxidizerType 2
+select CombustTemp IsNos 323.15 573.15
+seq r0 OxidizerType 3
+select CombustTemp r0 423.15 CombustTemp
+slt r0 OutputTempCalc CombustTemp
+l r1 PATOutput Temperature
+slt r1 r1 CombustTemp
+and r0 r0 r1
+seqz r1 PreventCombustion
+or r0 r0 r1
+
+l r1 PATOutput Pressure
+l r2 db Setting
+slt r1 r1 r2
+and r0 r0 r1
+s Mixer On r0
+j Start
