@@ -1,0 +1,49 @@
+# +--------------------------------------------------------------------------------------+
+# | CONFIGURATION: edit these limits for your pipe network                               |
+define MaxPressure 8000 # kPa | >= 0 | Stop at or above this pressure                    |
+define MaxStress 10 # formula units | >= 0 | Stop above this estimate                    |
+# +--------------------------------------------------------------------------------------+
+# | PINS: set these pins on the housing before startup                                   |
+alias ActiveVent d0 # Active vent                                                        |
+alias PipeAnalyzer d1 # Pipe analyzer                                                    |
+# +--------------------------------------------------------------------------------------+
+
+define InwardMode 1
+
+alias PipePressure r15
+alias PipeVolume r14
+alias LiquidVolume r13
+alias TotalVolume r12
+alias EstimatedStress r11
+
+start:
+    yield
+    bdns ActiveVent start
+    s ActiveVent Mode InwardMode
+    s ActiveVent Lock 1
+    bdns PipeAnalyzer stopVent
+    s PipeAnalyzer On 1
+    s PipeAnalyzer Lock 1
+
+    l PipePressure PipeAnalyzer Pressure
+    l PipeVolume PipeAnalyzer Volume
+    l LiquidVolume PipeAnalyzer VolumeOfLiquid
+    bnan PipePressure stopVent
+    bnan PipeVolume stopVent
+    bnan LiquidVolume stopVent
+
+    add TotalVolume PipeVolume LiquidVolume
+    blez TotalVolume stopVent
+    div EstimatedStress LiquidVolume TotalVolume
+    mul EstimatedStress EstimatedStress 5000
+
+    slt r0 PipePressure MaxPressure
+    sgt r1 EstimatedStress MaxStress
+    seqz r1 r1
+    and r0 r0 r1
+    s ActiveVent On r0
+    j start
+
+stopVent:
+    s ActiveVent On 0
+    j start

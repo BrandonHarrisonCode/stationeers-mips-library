@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    {
+      "id": "pipe-filler",
+      "path": "../active_vent_pipe_filler.ic10",
+      "language": "ic10"
+    }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" },
+    { "id": "pipe", "kind": "gas" }
+  ],
+  "devices": [
+    {
+      "id": "controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": {
+        "pins": { "d0": "vent" }
+      },
+      "programId": "pipe-filler"
+    },
+    {
+      "id": "vent",
+      "prefab": "StructureActiveVent",
+      "connections": { "0": "data", "1": "pipe" },
+      "fields": { "On": 1, "Mode": 0 }
+    }
+  ]
+}

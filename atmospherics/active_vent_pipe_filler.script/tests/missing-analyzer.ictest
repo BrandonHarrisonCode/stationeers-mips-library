@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-missing-analyzer.icsim",
+  "cases": [
+    {
+      "name": "turns the vent off when the pipe analyzer is missing",
+      "focusProgram": "pipe-filler",
+      "maxTicks": 4,
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 2 }
+      ]
+    }
+  ]
+}

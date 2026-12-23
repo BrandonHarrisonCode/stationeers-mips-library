@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "cases": [
+    {
+      "name": "fills inward while pressure and estimated stress are below their limits",
+      "focusProgram": "pipe-filler",
+      "maxTicks": 4,
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"vent\").Mode", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"pipe-analyzer\").On", "expected": 1, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "stops at the configured pressure limit",
+      "focusProgram": "pipe-filler",
+      "maxTicks": 4,
+      "initial": { "device(\"pipe-analyzer\").Pressure": 8000 },
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "stops above the maximum raw stress estimate",
+      "focusProgram": "pipe-filler",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"pipe-analyzer\").Volume": 4989,
+        "device(\"pipe-analyzer\").VolumeOfLiquid": 11
+      },
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "continues at the exact stress threshold",
+      "focusProgram": "pipe-filler",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"pipe-analyzer\").Volume": 4990,
+        "device(\"pipe-analyzer\").VolumeOfLiquid": 10
+      },
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "turns off when the stress formula denominator is zero",
+      "focusProgram": "pipe-filler",
+      "maxTicks": 4,
+      "initial": {
+        "device(\"pipe-analyzer\").Volume": 0,
+        "device(\"pipe-analyzer\").VolumeOfLiquid": 0
+      },
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 2 }
+      ]
+    }
+  ]
+}
