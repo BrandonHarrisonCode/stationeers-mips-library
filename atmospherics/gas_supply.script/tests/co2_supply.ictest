@@ -3,11 +3,12 @@
   "scenario": "./simulation.icsim",
   "cases": [
     {
-      "name": "blocks CO2 at 30 C and resumes below it only while demand remains",
+      "name": "blocks CO2 at 30 C when supply is not cooler and resumes below it only while demand remains",
       "focusProgram": "controller-program",
       "maxTicks": 14,
       "initial": {
         "device(\"room-sensor\").Temperature": 303.15,
+        "device(\"pipe-analyzer\").Temperature": 304,
         "device(\"vent\").On": 1
       },
       "timeline": [
@@ -24,6 +25,46 @@
         { "expression": "device(\"vent\").On", "expected": 1, "atTick": 8 },
         { "expression": "device(\"vent\").On", "expected": 0, "atTick": 10 },
         { "expression": "device(\"vent\").On", "expected": 0, "atTick": 12 }
+      ]
+    },
+    {
+      "name": "blocks CO2 at 20 C unless supply is warmer, and allows warming below 20 C",
+      "focusProgram": "controller-program",
+      "maxTicks": 12,
+      "initial": {
+        "device(\"room-sensor\").Temperature": 293.15,
+        "device(\"pipe-analyzer\").Temperature": 292.15
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"pipe-analyzer\").Temperature": 293.15 } },
+        { "tick": 5, "set": { "device(\"pipe-analyzer\").Temperature": 294.15 } },
+        { "tick": 7, "set": { "device(\"room-sensor\").Temperature": 290.15, "device(\"pipe-analyzer\").Temperature": 293.15 } },
+        { "tick": 9, "set": { "device(\"pipe-analyzer\").Temperature": 290.15 } }
+      ],
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 8 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 10 }
+      ]
+    },
+    {
+      "name": "allows CO2 at or above 30 C when supply is cooler than the room",
+      "focusProgram": "controller-program",
+      "maxTicks": 8,
+      "initial": {
+        "device(\"room-sensor\").Temperature": 303.15,
+        "device(\"pipe-analyzer\").Temperature": 298.15
+      },
+      "timeline": [
+        { "tick": 3, "set": { "device(\"pipe-analyzer\").Temperature": 303.15 } },
+        { "tick": 5, "set": { "device(\"room-sensor\").Temperature": 305.15, "device(\"pipe-analyzer\").Temperature": 303.15 } }
+      ],
+      "expect": [
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"vent\").On", "expected": 0, "atTick": 4 },
+        { "expression": "device(\"vent\").On", "expected": 1, "atTick": 6 }
       ]
     },
     {
@@ -113,7 +154,7 @@
       ]
     },
     {
-      "name": "allows supply below the monitoring board's green temperature and pressure ranges",
+      "name": "allows supply below the monitoring board's green temperature and pressure ranges when supply is warmer",
       "focusProgram": "controller-program",
       "maxTicks": 4,
       "initial": {

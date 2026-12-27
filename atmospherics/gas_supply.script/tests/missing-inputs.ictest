@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-missing-inputs.icsim",
+  "cases": [
+    {
+      "name": "turns vents and LEDs off when either input is missing",
+      "maxTicks": 4,
+      "expect": [
+        { "eventually": "device(\"co2-sensor-missing-vent\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"co2-analyzer-missing-vent\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"co2-sensor-missing-led\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"co2-analyzer-missing-led\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"n2-sensor-missing-vent\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"n2-analyzer-missing-vent\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"n2-sensor-missing-led\").On == 0", "withinTicks": 3 },
+        { "eventually": "device(\"n2-analyzer-missing-led\").On == 0", "withinTicks": 3 }
+      ]
+    }
+  ]
+}
