@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation.icsim",
+  "cases": [
+    {
+      "name": "near event activates multiple enrolled outputs",
+      "focusProgram": "warning", "maxTicks": 7,
+      "expect": [
+        { "expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"klaxon-b\").On", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"light-a\").On", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"light-b\").On", "expected": 1, "atTick": 6 },
+        { "expression": "device(\"display-a\").Setting", "expected": 200, "atTick": 6 },
+        { "expression": "device(\"display-b\").Setting", "expected": 200, "atTick": 6 },
+        { "expression": "device(\"display-medium\").Setting", "expected": 200, "atTick": 6 },
+        { "expression": "device(\"display-large\").Setting", "expected": 200, "atTick": 6 },
+        { "expression": "device(\"display-back\").Setting", "expected": 200, "atTick": 6 },
+        { "expression": "device(\"display-side\").Setting", "expected": 200, "atTick": 6 },
+        { "expression": "device(\"display-a\").Mode", "expected": 13, "atTick": 6 },
+        { "expression": "device(\"display-medium\").Mode", "expected": 13, "atTick": 6 },
+        { "expression": "device(\"display-large\").Mode", "expected": 13, "atTick": 6 },
+        { "expression": "device(\"display-back\").Mode", "expected": 13, "atTick": 6 },
+        { "expression": "device(\"display-side\").Mode", "expected": 13, "atTick": 6 }
+      ]
+    },
+    {
+      "name": "mute silences both klaxons and keeps lights active",
+      "focusProgram": "warning", "maxTicks": 12,
+      "timeline": [
+        { "tick": 7, "set": { "device(\"mute\").Setting": 1 } },
+        { "tick": 8, "set": { "device(\"mute\").Setting": 0 } }
+      ],
+      "expect": [
+        { "expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"klaxon-b\").On", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"light-a\").On", "expected": 1, "atTick": 10 },
+        { "expression": "device(\"display-a\").Setting", "expected": 200, "atTick": 11 }
+      ]
+    },
+    {
+      "name": "event outside lead time clears outputs",
+      "focusProgram": "warning", "maxTicks": 8,
+      "initial": { "device(\"weather\").NextWeatherEventTime": 301 },
+      "expect": [
+        { "expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 7 },
+        { "expression": "device(\"light-a\").On", "expected": 0, "atTick": 7 },
+        { "expression": "device(\"display-a\").Setting", "expected": 0, "atTick": 7 }
+      ]
+    }
+  ]
+}

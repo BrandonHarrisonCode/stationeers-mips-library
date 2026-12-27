@@ -1,0 +1,88 @@
+# +----------------------------------------------------------------------+
+# | STORM WARNING CONFIGURATION                                          |
+# |                                                                      |
+# |                                                                      |
+define WarningLeadTime 300 # s | 1 to 3600 | warning lead time           |
+# | ENROLLMENT NAMES                                                     |
+define KlaxonName HASH("Storm Warning Klaxon") # enrolled klaxons        |
+define MuteButtonName HASH("Storm Warning Mute Button") # mute buttons   |
+define LightName HASH("Storm Warning Light") # flashing lights           |
+define CountdownName HASH("Storm Warning Countdown") # countdowns        |
+# |                                                                      |
+# | PINS                                                                 |
+alias WeatherStation d0 # weather station                                |
+# +----------------------------------------------------------------------+
+
+define KlaxonSound 18
+define DisplaySeconds 13
+
+alias nextEvent r15
+alias warning r14
+alias flash r13
+alias muted r12
+alias button r11
+alias buttonWasDown r10
+alias remaining r9
+
+move muted 0
+move buttonWasDown 0
+move flash 0
+
+start:
+yield
+
+move warning 0
+bdns WeatherStation updateOutputs
+l nextEvent WeatherStation NextWeatherEventTime
+bnan nextEvent updateOutputs
+slt r0 nextEvent 0.1
+sgt r1 nextEvent WarningLeadTime
+or r0 r0 r1
+seq warning r0 0
+
+lbn button HASH("StructureLogicButton") MuteButtonName Setting Maximum
+sgt button button 0
+seq r0 buttonWasDown 0
+and r0 r0 button
+beq r0 0 updateMuteState
+xor muted muted 1
+updateMuteState:
+move buttonWasDown button
+
+beq warning 1 activeWarning
+move muted 0
+move flash 0
+j updateOutputs
+
+activeWarning:
+xor flash flash 1
+
+updateOutputs:
+mul r0 warning flash
+sbn HASH("StructureFlashingLight") LightName On r0
+
+mul r0 warning muted
+sub r0 warning r0
+sbn HASH("StructureKlaxon") KlaxonName Mode KlaxonSound
+sbn HASH("StructureKlaxon") KlaxonName On r0
+
+move remaining 0
+beq warning 0 updateDisplay
+trunc remaining nextEvent
+updateDisplay:
+sbn HASH("StructureConsoleLED5") CountdownName Mode DisplaySeconds
+sbn HASH("StructureConsoleLED5") CountdownName Setting remaining
+sbn HASH("StructureConsoleLED5") CountdownName On 1
+sbn HASH("StructureConsoleLED1x2") CountdownName Mode DisplaySeconds
+sbn HASH("StructureConsoleLED1x2") CountdownName Setting remaining
+sbn HASH("StructureConsoleLED1x2") CountdownName On 1
+sbn HASH("StructureConsoleLED1x3") CountdownName Mode DisplaySeconds
+sbn HASH("StructureConsoleLED1x3") CountdownName Setting remaining
+sbn HASH("StructureConsoleLED1x3") CountdownName On 1
+sbn HASH("StructureConsoleLED1x2Back") CountdownName Mode DisplaySeconds
+sbn HASH("StructureConsoleLED1x2Back") CountdownName Setting remaining
+sbn HASH("StructureConsoleLED1x2Back") CountdownName On 1
+sbn HASH("StructureConsoleLED1x2Side") CountdownName Mode DisplaySeconds
+sbn HASH("StructureConsoleLED1x2Side") CountdownName Setting remaining
+sbn HASH("StructureConsoleLED1x2Side") CountdownName On 1
+j start

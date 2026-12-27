@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-no-notifiers.icsim",
+  "cases": [
+    {
+      "name": "missing optional notification devices do not stop the controller",
+      "focusProgram": "warning", "maxTicks": 8,
+      "expect": [{ "expression": "device(\"weather\").NextWeatherEventTime", "expected": 200, "atTick": 7 }]
+    }
+  ]
+}

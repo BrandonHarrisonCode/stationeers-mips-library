@@ -12,6 +12,7 @@ Scripts that have been migrated to the package layout live in `*.script` directo
 - [Atmosphere monitor](atmospherics/atmosphere_monitor.script/README.md) — displays room gas composition, temperature, and pressure with colored LEDs and a hash alarm display.
 - [Filtration unit controller](atmospherics/filtration/filtration_unit.script/README.md) — runs inside a filtration machine's IC slot and controls operation from the installed filters' input-gas ratios.
 - [Gas supply (CO2 and N2)](atmospherics/gas_supply.script/README.md) — maintains room CO2 or N2 concentration from a supply pipe with pressure and temperature guards.
+- [Storm warning](atmospherics/storm_warning.script/README.md) — warns about an approaching weather event with enrolled klaxons, flashing lights, mute buttons, and countdown displays.
 - [Thermostat](atmospherics/thermostat.script/README.md) — switches coolers and heaters based on a gas sensor's temperature and an optional dial setpoint.
 
 ### Furnace

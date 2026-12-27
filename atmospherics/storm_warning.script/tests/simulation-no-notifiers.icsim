@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "warning", "path": "../storm_warning.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "controller", "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data" },
+      "ic": { "pins": { "d0": "weather" } },
+      "programId": "warning"
+    },
+    {
+      "id": "weather", "prefab": "StructureWeatherStation",
+      "connections": { "0": "data" },
+      "fields": { "NextWeatherEventTime": 200 }
+    }
+  ]
+}
