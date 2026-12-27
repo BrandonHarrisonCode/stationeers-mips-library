@@ -33,11 +33,11 @@
         { "expression": "device(\"display-large\").Setting", "expected": 200, "atTick": 6 },
         { "expression": "device(\"display-back\").Setting", "expected": 200, "atTick": 6 },
         { "expression": "device(\"display-side\").Setting", "expected": 200, "atTick": 6 },
-        { "expression": "device(\"display-a\").Mode", "expected": 13, "atTick": 6 },
-        { "expression": "device(\"display-medium\").Mode", "expected": 13, "atTick": 6 },
-        { "expression": "device(\"display-large\").Mode", "expected": 13, "atTick": 6 },
-        { "expression": "device(\"display-back\").Mode", "expected": 13, "atTick": 6 },
-        { "expression": "device(\"display-side\").Mode", "expected": 13, "atTick": 6 }
+        { "expression": "device(\"display-a\").Mode", "expected": 7, "atTick": 6 },
+        { "expression": "device(\"display-medium\").Mode", "expected": 7, "atTick": 6 },
+        { "expression": "device(\"display-large\").Mode", "expected": 7, "atTick": 6 },
+        { "expression": "device(\"display-back\").Mode", "expected": 7, "atTick": 6 },
+        { "expression": "device(\"display-side\").Mode", "expected": 7, "atTick": 6 }
       ]
     },
     {

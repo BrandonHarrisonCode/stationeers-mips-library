@@ -15,7 +15,7 @@ alias StormBeacon d1 # optional powered beacon                           |
 # +----------------------------------------------------------------------+
 
 define KlaxonSound 18
-define DisplaySeconds 13
+define DisplaySeconds 7
 
 alias nextEvent r15
 alias warning r14
