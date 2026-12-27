@@ -11,6 +11,7 @@ define CountdownName HASH("Storm Warning Countdown") # countdowns        |
 # |                                                                      |
 # | PINS                                                                 |
 alias WeatherStation d0 # weather station                                |
+alias StormBeacon d1 # optional powered beacon                           |
 # +----------------------------------------------------------------------+
 
 define KlaxonSound 18
@@ -32,7 +33,12 @@ start:
 yield
 
 move warning 0
+move r2 0 # Beacon off if the weather station is disconnected.
 bdns WeatherStation updateAlarm
+l r0 WeatherStation Mode
+seq r2 r0 1 # Storm incoming
+seq r1 r0 2 # In storm
+or r2 r2 r1
 l nextEvent WeatherStation NextWeatherEventTime
 bnan nextEvent updateAlarm
 slt r0 nextEvent 0.1
@@ -41,6 +47,9 @@ or r0 r0 r1
 seq warning r0 0
 
 updateAlarm:
+bdns StormBeacon updateLights
+s StormBeacon On r2
+updateLights:
 sbn HASH("StructureFlashingLight") LightName On warning
 and muted muted warning
 

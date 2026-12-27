@@ -10,7 +10,9 @@ types or enrollment names are ignored by batch commands.
 Install `storm_warning.ic10` in a powered IC housing and connect the weather
 station and housing to the same powered data network. Connect any optional
 notification devices to that network as well. Assign housing pin `d0` to the
-weather station.
+weather station. For a beacon, wire its power port to power and its data port
+to the housing network, then select the beacon on pin `d1`. Leave `d1` unset
+if you omit the beacon.
 
 Enroll devices by setting their in-game names exactly as shown:
 
@@ -31,6 +33,10 @@ choices; the listed range is guidance and is not enforced by the script.
 
 ## Operation
 
+The beacon turns on as soon as the station reports an incoming storm (mode 1),
+stays on during the storm (mode 2), and turns off in clear weather (mode 0).
+The countdown lead time and klaxon mute button do not affect it.
+
 When `NextWeatherEventTime` is greater than zero and at or below the lead time,
 the warning is active. The controller keeps each enrolled flashing light on for the whole warning so
 the fixture runs its own flash cycle. The
@@ -46,7 +52,8 @@ Lights and countdown displays continue while muted.
 
 When no event is within the lead time, the lights and klaxons turn off and the
 display shows zero. If the weather station is disconnected or reports an
-invalid time, outputs are cleared. The weather station and controller must
+invalid time, the countdown, lights, and klaxons clear. Disconnecting the
+weather station also turns off the beacon. The weather station and controller must
 remain powered and connected for notifications to work.
 
 ## Tests
@@ -64,7 +71,8 @@ nearby weather event activates the batch-named notification devices, that a
 far event clears them, and that the mute button silences the klaxon while the
 visual warning remains active. The simulation includes two lights, two
 klaxons, six countdown displays (covering all five console LED types), and one
-mute button. `tests/optional-devices.ictest`
+mute button. It also has a pinned beacon for the clear, incoming, active, and
+clear-again sequence. `tests/optional-devices.ictest`
 uses `tests/simulation-no-notifiers.icsim` to check that every optional
 notifier can be omitted. The suites check the button color the controller
 selects (register r8), including when speakers lose power. Toolkit 0.5.2

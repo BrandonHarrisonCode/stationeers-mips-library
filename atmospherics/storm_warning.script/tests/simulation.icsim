@@ -10,13 +10,17 @@
     {
       "id": "controller", "prefab": "StructureCircuitHousing",
       "connections": { "0": "data" },
-      "ic": { "pins": { "d0": "weather" } },
+      "ic": { "pins": { "d0": "weather", "d1": "beacon" } },
       "programId": "warning"
     },
     {
       "id": "weather", "prefab": "StructureWeatherStation",
       "connections": { "0": "data" },
-      "fields": { "NextWeatherEventTime": 200 }
+      "fields": { "NextWeatherEventTime": 200, "Mode": 1 }
+    },
+    {
+      "id": "beacon", "prefab": "StructureBeacon",
+      "connections": { "0": "data", "1": "data" }
     },
     {
       "id": "klaxon-a", "name": "Storm Warning Klaxon", "prefab": "StructureKlaxon", "fields": { "Power": 1 },
