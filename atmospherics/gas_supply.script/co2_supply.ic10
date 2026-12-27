@@ -1,0 +1,98 @@
+# +------------------------------------------------------------------------------------+
+# | CONFIGURATION: edit the values below                                               |
+define StartRatio 0.02 # unitless | 0-1 | Start supplying at or below this gas ratio   |
+define StopRatio 0.03 # unitless | 0-1 | Stop supplying at or above this gas ratio     |
+define PressureAlarmRatio 0.01 # unitless | 0-1 | Blink below this ratio at max press. |
+define MaxRoomPressure 100 # kPa | >= 0 | Vent external pressure limit & alarm level   |
+define MinRoomTemperature 293.15 # K | >= 0 | Minimum room temperature (20 C)          |
+define MaxRoomTemperature 303.15 # K | >= 0 | Maximum room temperature (30 C)          |
+# | PINS: assign housing pins to these devices                                         |
+alias RoomSensor d0 # Gas sensor in the room                                           |
+alias PipeAnalyzer d1 # Pipe analyzer on the supply pipe                               |
+alias Vent d2 # Active vent connected to supply pipe                                   |
+alias StatusLED d3 # Optional status LED                                               |
+# +------------------------------------------------------------------------------------+
+
+define OutwardMode 0
+define Red 4
+
+alias Demand r3
+alias Alarm r4
+alias SupplyAvailable r5
+alias BlinkState r6
+alias TemperatureSafe r7
+alias RoomTemp r8
+
+move Demand 0
+move BlinkState 0
+start:
+    yield
+    move Alarm 0
+    move TemperatureSafe 0
+    bdns RoomSensor sensorMissing
+
+    l r0 RoomSensor RatioCarbonDioxide
+    bnan r0 sensorMissing
+    ble r0 StartRatio demandOn
+    bge r0 StopRatio demandOff
+    j checkRoomPressure
+
+demandOn:
+    move Demand 1
+    j checkRoomPressure
+
+demandOff:
+    move Demand 0
+
+checkRoomPressure:
+    slt r1 r0 PressureAlarmRatio
+    l RoomTemp RoomSensor Temperature
+    l r0 RoomSensor Pressure
+    sge r0 r0 MaxRoomPressure
+    and Alarm r0 r1
+    j checkPipe
+
+sensorMissing:
+    move Demand 0
+
+checkPipe:
+    move SupplyAvailable 0
+    bdns PipeAnalyzer updateVent
+
+    l r1 PipeAnalyzer RatioCarbonDioxide
+    l r2 PipeAnalyzer Pressure
+    sgt r1 r1 0
+    sgt r2 r2 0
+    and SupplyAvailable r1 r2
+    seqz r0 SupplyAvailable
+    or Alarm Alarm r0
+
+    l r0 PipeAnalyzer Temperature
+    sgt r1 RoomTemp MinRoomTemperature
+    sgt r2 r0 RoomTemp
+    or r1 r1 r2
+    slt TemperatureSafe RoomTemp MaxRoomTemperature
+    slt r2 r0 RoomTemp
+    or TemperatureSafe TemperatureSafe r2
+    and TemperatureSafe TemperatureSafe r1
+
+updateVent:
+    bdns Vent updateLED
+    s Vent PressureExternal MaxRoomPressure
+    s Vent Mode OutwardMode
+    and r0 SupplyAvailable Demand
+    and r0 r0 TemperatureSafe
+    s Vent On r0
+
+updateLED:
+    bdns StatusLED start
+    s StatusLED Color Red
+    beqz Alarm alarmOff
+    seqz BlinkState BlinkState
+    s StatusLED On BlinkState
+    j start
+
+alarmOff:
+    move BlinkState 0
+    s StatusLED On 0
+    j start

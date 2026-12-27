@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "co2-program", "path": "../co2_supply.ic10", "language": "ic10" },
+    { "id": "n2-program", "path": "../n2_supply.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" },
+    { "id": "supply-pipe", "kind": "gas" }
+  ],
+  "devices": [
+    {
+      "id": "co2-missing-sensor-controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d1": "pipe-analyzer", "d2": "co2-sensor-missing-vent", "d3": "co2-sensor-missing-led" } },
+      "programId": "co2-program"
+    },
+    {
+      "id": "co2-missing-analyzer-controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d0": "room-sensor", "d2": "co2-analyzer-missing-vent", "d3": "co2-analyzer-missing-led" } },
+      "programId": "co2-program"
+    },
+    {
+      "id": "n2-missing-sensor-controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d1": "pipe-analyzer", "d2": "n2-sensor-missing-vent", "d3": "n2-sensor-missing-led" } },
+      "programId": "n2-program"
+    },
+    {
+      "id": "n2-missing-analyzer-controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": { "pins": { "d0": "room-sensor", "d2": "n2-analyzer-missing-vent", "d3": "n2-analyzer-missing-led" } },
+      "programId": "n2-program"
+    },
+    {
+      "id": "room-sensor",
+      "prefab": "StructureGasSensor",
+      "connections": { "0": "data" },
+      "fields": { "RatioCarbonDioxide": 0.01, "RatioNitrogen": 0.01, "Pressure": 90, "Temperature": 298.15 }
+    },
+    {
+      "id": "pipe-analyzer",
+      "prefab": "StructurePipeAnalysizer",
+      "connections": { "0": "data" },
+      "fields": { "RatioCarbonDioxide": 1, "RatioNitrogen": 1, "Pressure": 100, "Temperature": 293.15 }
+    },
+    {
+      "id": "co2-sensor-missing-vent",
+      "prefab": "StructureActiveVent",
+      "connections": { "0": "data", "1": "supply-pipe" },
+      "fields": { "On": 1, "Mode": 1 }
+    },
+    {
+      "id": "co2-analyzer-missing-vent",
+      "prefab": "StructureActiveVent",
+      "connections": { "0": "data", "1": "supply-pipe" },
+      "fields": { "On": 1, "Mode": 1 }
+    },
+    {
+      "id": "co2-sensor-missing-led",
+      "prefab": "StructureDiode",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "co2-analyzer-missing-led",
+      "prefab": "StructureDiode",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "n2-sensor-missing-vent",
+      "prefab": "StructureActiveVent",
+      "connections": { "0": "data", "1": "supply-pipe" },
+      "fields": { "On": 1, "Mode": 1 }
+    },
+    {
+      "id": "n2-analyzer-missing-vent",
+      "prefab": "StructureActiveVent",
+      "connections": { "0": "data", "1": "supply-pipe" },
+      "fields": { "On": 1, "Mode": 1 }
+    },
+    {
+      "id": "n2-sensor-missing-led",
+      "prefab": "StructureDiode",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "n2-analyzer-missing-led",
+      "prefab": "StructureDiode",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    }
+  ]
+}
