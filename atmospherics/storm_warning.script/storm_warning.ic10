@@ -1,22 +1,25 @@
 # +----------------------------------------------------------------------+
 # | STORM WARNING CONFIGURATION                                          |
-# |                                                                      |
-# |                                                                      |
-define WarningLeadTime 300 # s | 1 to 3600 | warning lead time           |
+define WarningLeadTime 3600 # s | 1 to 3600 | warning lead time          |
 # | ENROLLMENT NAMES                                                     |
 define KlaxonName HASH("Storm Warning Klaxon") # enrolled klaxons        |
 define MuteButtonName HASH("Storm Warning Mute Button") # mute buttons   |
 define LightName HASH("Storm Warning Light") # flashing lights           |
 define CountdownName HASH("Storm Warning Countdown") # countdowns        |
-# |                                                                      |
 # | PINS                                                                 |
 alias WeatherStation d0 # weather station                                |
 alias StormBeacon d1 # optional powered beacon                           |
 # +----------------------------------------------------------------------+
 
-define KlaxonSound 18
+define StormIncoming 18
+define Alarm2 1
+define VoiceTicks 4 # 2 seconds at one yield per half-second tick
+define CycleTicks 30 # 15 seconds total
 define DisplaySeconds 7
 
+alias cycleTick r3
+alias lastSound r4
+alias sound r5
 alias nextEvent r15
 alias warning r14
 alias buttonColor r8
@@ -26,6 +29,8 @@ alias button r11
 alias buttonWasDown r10
 alias remaining r9
 
+move cycleTick 0
+move lastSound -1
 move muted 0
 move buttonWasDown 0
 
@@ -70,7 +75,17 @@ and r0 r0 canMute
 or muted muted r0
 
 select r0 muted 0 warning
-sbn HASH("StructureKlaxon") KlaxonName Mode KlaxonSound
+slt r1 cycleTick VoiceTicks
+select sound r1 StormIncoming Alarm2
+select sound r0 sound 0
+add cycleTick cycleTick 1
+mod cycleTick cycleTick CycleTicks
+select cycleTick r0 cycleTick 0
+beq sound lastSound updateKlaxonPower
+sbn HASH("StructureKlaxon") KlaxonName Mode sound
+move lastSound sound
+
+updateKlaxonPower:
 sbn HASH("StructureKlaxon") KlaxonName On r0
 
 and canMute canMute r0
