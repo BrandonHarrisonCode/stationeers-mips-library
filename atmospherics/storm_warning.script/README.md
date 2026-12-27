@@ -28,7 +28,7 @@ devices are controlled by the batch commands. Displays are set to seconds mode
 by the controller. Use a powered modular console with its round or square buttons switched on for color feedback.
 
 The lead time is set by `WarningLeadTime` at the top of the program (default
-300 seconds). Values from 1 to 3600 seconds are reasonable configuration
+3600 seconds, or one hour). Values from 1 to 3600 seconds are reasonable configuration
 choices; the listed range is guidance and is not enforced by the script.
 
 ## Operation

@@ -1,6 +1,6 @@
 # +----------------------------------------------------------------------+
 # | STORM WARNING CONFIGURATION                                          |
-define WarningLeadTime 300 # s | 1 to 3600 | warning lead time           |
+define WarningLeadTime 3600 # s | 1 to 3600 | warning lead time          |
 # | ENROLLMENT NAMES                                                     |
 define KlaxonName HASH("Storm Warning Klaxon") # enrolled klaxons        |
 define MuteButtonName HASH("Storm Warning Mute Button") # mute buttons   |
