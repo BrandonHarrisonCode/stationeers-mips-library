@@ -5,7 +5,7 @@
     {
       "name": "missing optional notification devices do not stop the controller",
       "focusProgram": "warning", "maxTicks": 8,
-      "expect": [{ "expression": "device(\"weather\").NextWeatherEventTime", "expected": 200, "atTick": 7 }]
+      "expect": [{ "expression": "r8", "expected": 1, "atTick": 7 }]
     }
   ]
 }

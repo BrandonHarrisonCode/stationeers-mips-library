@@ -17,13 +17,13 @@ Enroll devices by setting their in-game names exactly as shown:
 | Device | Name | Supported type |
 | --- | --- | --- |
 | Klaxon speaker | `Storm Warning Klaxon` | `StructureKlaxon` |
-| Logic button | `Storm Warning Mute Button` | `StructureLogicButton` |
+| Mute button | `Storm Warning Mute Button` | `ModularDeviceRoundButton`, `ModularDeviceSquareButton`, or `StructureLogicButton` |
 | Flashing light | `Storm Warning Light` | `StructureFlashingLight` |
 | Console LED display | `Storm Warning Countdown` | `StructureConsoleLED5`, `StructureConsoleLED1x2`, `StructureConsoleLED1x3`, `StructureConsoleLED1x2Back`, or `StructureConsoleLED1x2Side` |
 
 Name as many devices of each supported type as needed. Multiple matching
 devices are controlled by the batch commands. Displays are set to seconds mode
-by the controller. Place no devices you want to control under those names.
+by the controller. Use a powered modular console with its round or square buttons switched on for color feedback.
 
 The lead time is set by `WarningLeadTime` at the top of the program (default
 300 seconds). Values from 1 to 3600 seconds are reasonable configuration
@@ -32,14 +32,17 @@ choices; the listed range is guidance and is not enforced by the script.
 ## Operation
 
 When `NextWeatherEventTime` is greater than zero and at or below the lead time,
-the warning is active. Enrolled lights flash about once per second, and the
+the warning is active. The controller keeps each enrolled flashing light on for the whole warning so
+the fixture runs its own flash cycle. The
 countdown display shows the remaining seconds. Enrolled klaxons play the
 `StormIncoming` sound continuously until the warning ends or it is muted.
 
 Press an enrolled mute button once to silence the klaxons for the current
 warning. The mute state clears when the warning ends, so the next warning can
-sound again. Multiple mute buttons work as one group; any press toggles the
-group's mute state. Lights and countdown displays continue while muted.
+sound again. Round and square modular buttons are red while a powered klaxon
+can be muted and grey otherwise. Pressing a grey button has no effect. The
+standard wall button also mutes the group, but has no writable color field.
+Lights and countdown displays continue while muted.
 
 When no event is within the lead time, the lights and klaxons turn off and the
 display shows zero. If the weather station is disconnected or reports an
@@ -63,5 +66,7 @@ visual warning remains active. The simulation includes two lights, two
 klaxons, six countdown displays (covering all five console LED types), and one
 mute button. `tests/optional-devices.ictest`
 uses `tests/simulation-no-notifiers.icsim` to check that every optional
-notifier can be omitted. The fixtures do not model game audio or the physical
-appearance of display modes, so verify those in game.
+notifier can be omitted. The suites check the button color the controller
+selects (register r8), including when speakers lose power. Toolkit 0.5.2
+does not model modular button network connections, so verify the button
+face colors, light animation, and klaxon audio in game.

@@ -19,11 +19,11 @@
       "fields": { "NextWeatherEventTime": 200 }
     },
     {
-      "id": "klaxon-a", "name": "Storm Warning Klaxon", "prefab": "StructureKlaxon",
+      "id": "klaxon-a", "name": "Storm Warning Klaxon", "prefab": "StructureKlaxon", "fields": { "Power": 1 },
       "connections": { "0": "data" }
     },
     {
-      "id": "klaxon-b", "name": "Storm Warning Klaxon", "prefab": "StructureKlaxon",
+      "id": "klaxon-b", "name": "Storm Warning Klaxon", "prefab": "StructureKlaxon", "fields": { "Power": 1 },
       "connections": { "0": "data" }
     },
     {
