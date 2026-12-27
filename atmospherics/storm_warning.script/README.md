@@ -40,8 +40,10 @@ The countdown lead time and klaxon mute button do not affect it.
 When `NextWeatherEventTime` is greater than zero and at or below the lead time,
 the warning is active. The controller keeps each enrolled flashing light on for the whole warning so
 the fixture runs its own flash cycle. The
-countdown display shows the remaining seconds. Enrolled klaxons play the
-`StormIncoming` sound continuously until the warning ends or it is muted.
+countdown display shows the remaining seconds. Enrolled klaxons start each warning with two seconds of
+`StormIncoming`, followed by 13 seconds of the looping `Alarm2` siren.
+This 15-second cycle repeats until the warning ends or a player mutes it.
+The controller corrects the power switch of any enrolled klaxon changed by hand.
 
 Press an enrolled mute button once to silence the klaxons for the current
 warning. The mute state clears when the warning ends, so the next warning can
@@ -69,7 +71,10 @@ ic10 test atmospherics/storm_warning.script/tests
 `tests/storm_warning.ictest` uses `tests/simulation.icsim` to check that a
 nearby weather event activates the batch-named notification devices, that a
 far event clears them, and that the mute button silences the klaxon while the
-visual warning remains active. The simulation includes two lights, two
+visual warning remains active. The suite also checks the sound changes across
+a full cycle, the restart after a warning clears, and that muting or clearing
+the warning stops either sound. It checks that klaxons switched on or off by
+hand return to the commanded state. The simulation includes two lights, two
 klaxons, six countdown displays (covering all five console LED types), and one
 mute button. It also has a pinned beacon for the clear, incoming, active, and
 clear-again sequence. `tests/optional-devices.ictest`

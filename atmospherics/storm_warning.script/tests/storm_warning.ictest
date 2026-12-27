@@ -3,6 +3,63 @@
   "scenario": "./simulation.icsim",
   "cases": [
     {
+      "name": "both klaxons repeat the 2s voice and 13s siren and restart with voice on a new warning",
+      "focusProgram": "warning", "maxTicks": 43,
+      "timeline": [
+        { "tick": 38, "set": { "device(\"weather\").NextWeatherEventTime": 0 } },
+        { "tick": 41, "set": { "device(\"weather\").NextWeatherEventTime": 200 } }
+      ],
+      "expect": [
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 18, "atTick": 2},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 18, "atTick": 5},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 1, "atTick": 6},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 1, "atTick": 31},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 18, "atTick": 32},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 18, "atTick": 35},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 1, "atTick": 36},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 0, "atTick": 39},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 18, "atTick": 42},
+        {"expression": "device(\"klaxon-b\").Mode", "expected": 1, "atTick": 31},
+        {"expression": "device(\"klaxon-b\").Mode", "expected": 18, "atTick": 32},
+        {"expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 39},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 42}
+      ]
+    },
+    {
+      "name": "klaxon switched on in clear weather is turned off",
+      "focusProgram": "warning", "maxTicks": 12,
+      "initial": { "device(\"weather\").NextWeatherEventTime": 0 },
+      "timeline": [{ "tick": 6, "set": { "device(\"klaxon-a\").On": 1 } }],
+      "expect": [{ "expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 10 }]
+    },
+    {
+      "name": "klaxon switched off mid-siren is turned back on",
+      "focusProgram": "warning", "maxTicks": 16,
+      "timeline": [{ "tick": 10, "set": { "device(\"klaxon-a\").On": 0 } }],
+      "expect": [{ "expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 14 }]
+    },
+    {
+      "name": "muting during the voice phase silences both klaxons",
+      "focusProgram": "warning", "maxTicks": 8,
+      "timeline": [{ "tick": 3, "set": { "device(\"mute\").Setting": 1 } }],
+      "expect": [
+        { "expression": "device(\"klaxon-a\").Mode", "expected": 18, "atTick": 2 },
+        { "expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"klaxon-b\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 7 }
+      ]
+    },
+    {
+      "name": "clearing the warning during the voice phase stops both klaxons",
+      "focusProgram": "warning", "maxTicks": 8,
+      "timeline": [{ "tick": 3, "set": { "device(\"weather\").NextWeatherEventTime": 0 } }],
+      "expect": [
+        { "expression": "device(\"klaxon-a\").Mode", "expected": 18, "atTick": 2 },
+        { "expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"klaxon-b\").On", "expected": 0, "atTick": 5 }
+      ]
+    },
+    {
       "name": "pinned beacon follows storm mode even outside the countdown window",
       "focusProgram": "warning", "maxTicks": 16,
       "initial": { "device(\"weather\").Mode": 0, "device(\"weather\").NextWeatherEventTime": 500, "device(\"beacon\").On": 1 },
