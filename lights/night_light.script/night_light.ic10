@@ -1,36 +1,64 @@
-# Turns supported lights named "Night Light" on when the daylight sensor is inactive
+# +----------------------------------------------------------------------------------+
+# | CONFIGURATION: add one push per room and edit the names below                    |
+move sp 0               # Reset the room list before loading names                   |
+push HASH("Workshop Lights")        # unitless | exact name | Sensors and lights     |
+push HASH("Storage Lights")         # unitless | exact name | Sensors and lights     |
+push HASH("Greenhouse Lights")      # unitless | exact name | Sensors and lights     |
+push HASH("Electrical Room Lights") # unitless | exact name | Sensors and lights     |
+push HASH("Bathroom Lights")        # unitless | exact name | Sensors and lights     |
+push HASH("Bedroom Lights")          # unitless | exact name | Sensors and lights    |
+define UseNightLight 1  # unitless | 0 = skip, 1 = control | Night Light group       |
+# +----------------------------------------------------------------------------------+
+# | PINS: optional housing assignments                                               |
+alias Daylight d0       # Daylight sensor for all groups                             |
+alias Occupancy d1      # Occupancy sensor for the Night Light group only            |
+# +----------------------------------------------------------------------------------+
 
-alias DayLightSensor d0
-alias OccupancySensor d1
+define Sensor HASH("StructureOccupancySensor")
+alias AllowLight r0
+alias Index r1
+alias Room r2
+alias LightsOn r3
 
-alias IsDay r15
-alias IsOccupied r14
+scan:
+    yield
+    move AllowLight 1
+    bdns Daylight groups
+    l AllowLight Daylight Activate
+    seqz AllowLight AllowLight
+groups:
+    beqz UseNightLight rooms
+    move Room HASH("Night Light")
+    move LightsOn 1
+    bdns Occupancy legacy
+    l LightsOn Occupancy Activate
+legacy:
+    jal updateLights
+rooms:
+    move Index 0
+nextRoom:
+    bge Index sp scan
+    get Room db Index
+    lbn LightsOn Sensor Room Activate Maximum
+    sgtz LightsOn LightsOn
+    jal updateLights
+    add Index Index 1
+    j nextRoom
 
-init:
-start:
-yield
-    move IsDay 1
-    bdns DayLightSensor checkOccupancy
-    l IsDay DayLightSensor Activate
-    seqz IsDay IsDay
-checkOccupancy:
-    move IsOccupied 1
-    bdns OccupancySensor updateLights
-    l IsOccupied OccupancySensor Activate
 updateLights:
-    and r0 IsDay IsOccupied
-    sbn HASH("StructureWallLight") HASH("Night Light") On r0
-    sbn HASH("StructureDiode") HASH("Night Light") On r0
-    sbn HASH("StructureLightLong") HASH("Night Light") On r0
-    sbn HASH("StructureLightLongAngled") HASH("Night Light") On r0
-    sbn HASH("StructureLightLongWide") HASH("Night Light") On r0
-    sbn HASH("StructureDiodeSlide") HASH("Night Light") On r0
-    sbn HASH("StructureWallLightBattery") HASH("Night Light") On r0
-    sbn HASH("StructureLightRound") HASH("Night Light") On r0
-    sbn HASH("StructureLightRoundAngled") HASH("Night Light") On r0
-    sbn HASH("StructureLightRoundSmall") HASH("Night Light") On r0
+    and LightsOn AllowLight LightsOn
+    sbn HASH("StructureWallLight") Room On LightsOn
+    sbn HASH("StructureDiode") Room On LightsOn
+    sbn HASH("StructureLightLong") Room On LightsOn
+    sbn HASH("StructureLightLongAngled") Room On LightsOn
+    sbn HASH("StructureLightLongWide") Room On LightsOn
+    sbn HASH("StructureDiodeSlide") Room On LightsOn
+    sbn HASH("StructureWallLightBattery") Room On LightsOn
+    sbn HASH("StructureLightRound") Room On LightsOn
+    sbn HASH("StructureLightRoundAngled") Room On LightsOn
+    sbn HASH("StructureLightRoundSmall") Room On LightsOn
     # The following glow lights are from the Flood Light mod.
-    sbn HASH("StructureGlowLight") HASH("Night Light") On r0
-    sbn HASH("StructureGlowLight2") HASH("Night Light") On r0
-    sbn HASH("StructureGlowLightSmall") HASH("Night Light") On r0
-j start
+    sbn HASH("StructureGlowLight") Room On LightsOn
+    sbn HASH("StructureGlowLight2") Room On LightsOn
+    sbn HASH("StructureGlowLightSmall") Room On LightsOn
+    j ra

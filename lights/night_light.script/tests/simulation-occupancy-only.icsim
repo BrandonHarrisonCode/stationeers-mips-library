@@ -26,6 +26,62 @@
       "name": "Night Light",
       "connections": { "0": "data" },
       "fields": { "On": 0 }
+    },
+    {
+      "id": "workshop-a",
+      "prefab": "StructureOccupancySensor",
+      "name": "Workshop Lights",
+      "connections": { "0": "data" },
+      "fields": { "Activate": 0 }
+    },
+    {
+      "id": "workshop-wall",
+      "prefab": "StructureWallLight",
+      "name": "Workshop Lights",
+      "connections": { "0": "data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "greenhouse-light",
+      "prefab": "StructureLightRound",
+      "name": "Greenhouse Lights",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
+    },
+    {
+      "id": "workshop-b",
+      "prefab": "StructureOccupancySensor",
+      "name": "Workshop Lights",
+      "connections": { "0": "data" },
+      "fields": { "Activate": 1 }
+    },
+    {
+      "id": "workshop-long",
+      "prefab": "StructureLightLong",
+      "name": "Workshop Lights",
+      "connections": { "0": "data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "greenhouse-sensor",
+      "prefab": "StructureOccupancySensor",
+      "name": "Greenhouse Lights",
+      "connections": { "0": "data" },
+      "fields": { "Activate": 0 }
+    },
+    {
+      "id": "storage-sensor",
+      "prefab": "StructureOccupancySensor",
+      "name": "Storage",
+      "connections": { "0": "data" },
+      "fields": { "Activate": 1 }
+    },
+    {
+      "id": "storage-light",
+      "prefab": "StructureWallLight",
+      "name": "Storage",
+      "connections": { "0": "data" },
+      "fields": { "On": 0 }
     }
   ]
 }

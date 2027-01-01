@@ -37,6 +37,27 @@
       "name": "Night Light",
       "connections": { "0": "data" },
       "fields": { "On": 0 }
+    },
+    {
+      "id": "workshop-a",
+      "prefab": "StructureOccupancySensor",
+      "name": "Workshop Lights",
+      "connections": { "0": "data" },
+      "fields": { "Activate": 0 }
+    },
+    {
+      "id": "workshop-wall",
+      "prefab": "StructureWallLight",
+      "name": "Workshop Lights",
+      "connections": { "0": "data" },
+      "fields": { "On": 0 }
+    },
+    {
+      "id": "greenhouse-light",
+      "prefab": "StructureLightRound",
+      "name": "Greenhouse Lights",
+      "connections": { "0": "data" },
+      "fields": { "On": 1 }
     }
   ]
 }

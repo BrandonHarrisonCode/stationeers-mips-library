@@ -22,7 +22,7 @@ Scripts that have been migrated to the package layout live in `*.script` directo
 ### Lights
 
 - [Grow light timer](lights/grow_light.script/README.md) — cycles all grow lights on the data network on and off on a repeating timer.
-- [Night light controller](lights/night_light.script/README.md) — turns named lights on when it is night and/or a player is detected, using daylight and occupancy sensors.
+- [Night light controller](lights/night_light.script/README.md) — controls multiple rooms by matching lights to occupancy sensors by name, with optional daylight control.
 
 ### Trading
 
