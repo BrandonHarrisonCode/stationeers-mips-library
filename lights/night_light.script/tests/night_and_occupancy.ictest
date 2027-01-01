@@ -39,6 +39,29 @@
       "expect": [
         { "eventually": "device(\"wall-light\").On == 0", "withinTicks": 3 }
       ]
+    },
+    {
+      "focusProgram": "night-light",
+      "maxTicks": 7,
+      "name": "daylight gates an occupied room and a missing sensor leaves its room off",
+      "initial": {
+        "device(\"workshop-a\").Activate": 1,
+        "device(\"daylight-sensor\").Activate": 0
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"daylight-sensor\").Activate": 1
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"workshop-wall\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"greenhouse-light\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"workshop-wall\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"greenhouse-light\").On", "expected": 0, "atTick": 5 }
+      ]
     }
   ]
 }

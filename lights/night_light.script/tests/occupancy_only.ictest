@@ -22,6 +22,40 @@
       "expect": [
         { "eventually": "device(\"wall-light\").On == 0", "withinTicks": 3 }
       ]
+    },
+    {
+      "focusProgram": "night-light",
+      "maxTicks": 7,
+      "name": "either Workshop sensor lights both fixtures independently of Greenhouse and d1",
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"workshop-a\").Activate": 1,
+            "device(\"workshop-b\").Activate": 0,
+            "device(\"greenhouse-sensor\").Activate": 1
+          }
+        },
+        {
+          "tick": 5,
+          "set": {
+            "device(\"workshop-a\").Activate": 0
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"workshop-wall\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"workshop-long\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"greenhouse-light\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"workshop-wall\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"greenhouse-light\").On", "expected": 1, "atTick": 4 },
+        { "expression": "device(\"workshop-wall\").On", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"workshop-long\").On", "expected": 0, "atTick": 6 },
+        { "expression": "device(\"greenhouse-light\").On", "expected": 1, "atTick": 6 },
+        {
+          "always": "device(\"storage-light\").On == 0"
+        }
+      ]
     }
   ]
 }
