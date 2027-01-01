@@ -129,6 +129,163 @@
       ]
     },
     {
+      "name": "urgent alarm replaces the cycle under 30 seconds and holds through the storm",
+      "focusProgram": "warning", "maxTicks": 60,
+      "timeline": [
+        {"tick": 8, "set": {"device(\"weather\").NextWeatherEventTime": 30}},
+        {"tick": 12, "set": {"device(\"weather\").NextWeatherEventTime": 29.9}},
+        {"tick": 50, "set": {"device(\"weather\").NextWeatherEventTime": -0.4}},
+        {"tick": 52, "set": {"device(\"weather\").NextWeatherEventTime": -5, "device(\"weather\").Mode": 2}},
+        {"tick": 56, "set": {"device(\"weather\").NextWeatherEventTime": 0, "device(\"weather\").Mode": 0}}
+      ],
+      "expect": [
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 1, "atTick": 11},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 14},
+        {"expression": "device(\"klaxon-b\").On", "expected": 1, "atTick": 14},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 14},
+        {"expression": "device(\"klaxon-b\").Mode", "expected": 2, "atTick": 14},
+        {"expression": "device(\"light-a\").On", "expected": 1, "atTick": 14},
+        {"expression": "device(\"light-b\").On", "expected": 1, "atTick": 14},
+        {"expression": "device(\"display-a\").Setting", "expected": 29, "atTick": 14},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 33},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 48},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 51},
+        {"expression": "device(\"klaxon-b\").On", "expected": 1, "atTick": 51},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 51},
+        {"expression": "device(\"klaxon-b\").Mode", "expected": 2, "atTick": 51},
+        {"expression": "device(\"light-a\").On", "expected": 1, "atTick": 51},
+        {"expression": "device(\"light-b\").On", "expected": 1, "atTick": 51},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 54},
+        {"expression": "device(\"klaxon-b\").On", "expected": 1, "atTick": 54},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 54},
+        {"expression": "device(\"klaxon-b\").Mode", "expected": 2, "atTick": 54},
+        {"expression": "device(\"light-a\").On", "expected": 1, "atTick": 54},
+        {"expression": "device(\"light-b\").On", "expected": 1, "atTick": 54},
+        {"expression": "device(\"display-a\").Setting", "expected": 0, "atTick": 54},
+        {"expression": "device(\"beacon\").On", "expected": 1, "atTick": 54},
+        {"expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 58},
+        {"expression": "device(\"klaxon-b\").On", "expected": 0, "atTick": 58},
+        {"expression": "device(\"light-a\").On", "expected": 0, "atTick": 58},
+        {"expression": "device(\"light-b\").On", "expected": 0, "atTick": 58}
+      ]
+    },
+    {
+      "name": "active storm sounds the urgent alarm even with a zero countdown",
+      "focusProgram": "warning", "maxTicks": 8,
+      "initial": {"device(\"weather\").NextWeatherEventTime": 0, "device(\"weather\").Mode": 2},
+      "expect": [
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 6},
+        {"expression": "device(\"klaxon-b\").On", "expected": 1, "atTick": 6},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 6},
+        {"expression": "device(\"klaxon-b\").Mode", "expected": 2, "atTick": 6},
+        {"expression": "device(\"light-a\").On", "expected": 1, "atTick": 6},
+        {"expression": "device(\"light-b\").On", "expected": 1, "atTick": 6},
+        {"expression": "device(\"display-a\").Setting", "expected": 0, "atTick": 6},
+        {"expression": "r8", "expected": 4, "atTick": 6}
+      ]
+    },
+    {
+      "name": "urgent alarm overrides an earlier mute and a second press mutes through the storm",
+      "focusProgram": "warning", "maxTicks": 40,
+      "timeline": [
+        {"tick": 5, "set": {"device(\"mute\").Setting": 1}},
+        {"tick": 7, "set": {"device(\"mute\").Setting": 0}},
+        {"tick": 10, "set": {"device(\"weather\").NextWeatherEventTime": 20}},
+        {"tick": 14, "set": {"device(\"mute\").Setting": 1}},
+        {"tick": 16, "set": {"device(\"mute\").Setting": 0}},
+        {"tick": 18, "set": {"device(\"weather\").NextWeatherEventTime": -1, "device(\"weather\").Mode": 2}},
+        {"tick": 23, "set": {"device(\"weather\").NextWeatherEventTime": 0, "device(\"weather\").Mode": 0}},
+        {"tick": 27, "set": {"device(\"weather\").NextWeatherEventTime": 200, "device(\"weather\").Mode": 1}},
+        {"tick": 31, "set": {"device(\"mute\").Setting": 1}},
+        {"tick": 33, "set": {"device(\"mute\").Setting": 0}},
+        {"tick": 35, "set": {"device(\"weather\").NextWeatherEventTime": 20}}
+      ],
+      "expect": [
+        {"expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 8},
+        {"expression": "device(\"klaxon-b\").On", "expected": 0, "atTick": 8},
+        {"expression": "r8", "expected": 1, "atTick": 8},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 12},
+        {"expression": "device(\"klaxon-b\").On", "expected": 1, "atTick": 12},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 12},
+        {"expression": "r8", "expected": 4, "atTick": 12},
+        {"expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 16},
+        {"expression": "device(\"klaxon-b\").On", "expected": 0, "atTick": 16},
+        {"expression": "device(\"light-a\").On", "expected": 1, "atTick": 16},
+        {"expression": "r8", "expected": 1, "atTick": 16},
+        {"expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 21},
+        {"expression": "device(\"klaxon-b\").On", "expected": 0, "atTick": 21},
+        {"expression": "device(\"light-a\").On", "expected": 1, "atTick": 21},
+        {"expression": "device(\"light-a\").On", "expected": 0, "atTick": 25},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 29},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 18, "atTick": 29},
+        {"expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 33},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 37},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 37}
+      ]
+    },
+    {
+      "name": "button held into the urgent stage counts as the earlier press, not a second one",
+      "focusProgram": "warning", "maxTicks": 14,
+      "timeline": [
+        {"tick": 5, "set": {"device(\"mute\").Setting": 1}},
+        {"tick": 8, "set": {"device(\"weather\").NextWeatherEventTime": 20}}
+      ],
+      "expect": [
+        {"expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 7},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 11},
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 11},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 13}
+      ]
+    },
+    {
+      "name": "klaxon that missed its sound during a storm gets the urgent alarm",
+      "focusProgram": "warning", "maxTicks": 14,
+      "initial": {"device(\"weather\").NextWeatherEventTime": -5, "device(\"weather\").Mode": 2},
+      "timeline": [{"tick": 8, "set": {"device(\"klaxon-a\").Mode": 0, "device(\"klaxon-a\").On": 0}}],
+      "expect": [
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 2, "atTick": 10},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 10}
+      ]
+    },
+    {
+      "name": "klaxon that missed its sound while a storm approaches gets the siren",
+      "focusProgram": "warning", "maxTicks": 14,
+      "initial": {"device(\"weather\").NextWeatherEventTime": 200, "device(\"weather\").Mode": 1},
+      "timeline": [{"tick": 8, "set": {"device(\"klaxon-a\").Mode": 0, "device(\"klaxon-a\").On": 0}}],
+      "expect": [
+        {"expression": "device(\"klaxon-a\").Mode", "expected": 1, "atTick": 10},
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 10}
+      ]
+    },
+    {
+      "name": "mute button silences the urgent alarm during a storm",
+      "focusProgram": "warning", "maxTicks": 10,
+      "initial": {"device(\"weather\").NextWeatherEventTime": -5, "device(\"weather\").Mode": 2},
+      "timeline": [
+        {"tick": 6, "set": {"device(\"mute\").Setting": 1}}
+      ],
+      "expect": [
+        {"expression": "device(\"klaxon-a\").On", "expected": 1, "atTick": 5},
+        {"expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 8},
+        {"expression": "device(\"klaxon-b\").On", "expected": 0, "atTick": 8},
+        {"expression": "device(\"light-a\").On", "expected": 1, "atTick": 8},
+        {"expression": "r8", "expected": 1, "atTick": 8}
+      ]
+    },
+    {
+      "name": "unpowered station reporting zero does not raise a false alarm",
+      "focusProgram": "warning", "maxTicks": 8,
+      "initial": {"device(\"weather\").NextWeatherEventTime": 0, "device(\"weather\").Mode": 1},
+      "expect": [
+        {"expression": "device(\"klaxon-a\").On", "expected": 0, "atTick": 6},
+        {"expression": "device(\"klaxon-b\").On", "expected": 0, "atTick": 6},
+        {"expression": "device(\"light-a\").On", "expected": 0, "atTick": 6},
+        {"expression": "device(\"light-b\").On", "expected": 0, "atTick": 6},
+        {"expression": "device(\"display-a\").Setting", "expected": 0, "atTick": 6},
+        {"expression": "r8", "expected": 1, "atTick": 6}
+      ]
+    },
+    {
       "name": "event exactly at the default one-hour lead time activates outputs",
       "focusProgram": "warning", "maxTicks": 8,
       "initial": { "device(\"weather\").NextWeatherEventTime": 3600 },

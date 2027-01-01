@@ -1,115 +1,124 @@
 # +----------------------------------------------------------------------+
 # | STORM WARNING CONFIGURATION                                          |
 define WarningLeadTime 3600 # s | 1 to 3600 | warning lead time          |
+define UrgentTime 30 # s | 0 to 300 | urgent alarm lead time             |
+define UrgentSound 2 # klaxon mode | 1 to 45 | Alarm3, loops             |
 # | ENROLLMENT NAMES                                                     |
 define KlaxonName HASH("Storm Warning Klaxon") # enrolled klaxons        |
-define MuteButtonName HASH("Storm Warning Mute Button") # mute buttons   |
+define MuteName HASH("Storm Warning Mute Button") # mute buttons         |
 define LightName HASH("Storm Warning Light") # flashing lights           |
-define CountdownName HASH("Storm Warning Countdown") # countdowns        |
+define LedName HASH("Storm Warning Countdown") # countdowns              |
 # | PINS                                                                 |
-alias WeatherStation d0 # weather station                                |
-alias StormBeacon d1 # optional powered beacon                           |
+alias Weather d0 # weather station                                       |
+alias Beacon d1 # optional powered beacon                                |
 # +----------------------------------------------------------------------+
 
 define StormIncoming 18
 define Alarm2 1
-define VoiceTicks 4 # 2 seconds at one yield per half-second tick
+define VoiceTicks 4 # 2 seconds; 2 ticks per second
 define CycleTicks 30 # 15 seconds total
-define DisplaySeconds 7
+define Seconds 7
+define Klaxon HASH("StructureKlaxon")
+define Led5 HASH("StructureConsoleLED5")
+define Led1x2 HASH("StructureConsoleLED1x2")
+define Led1x3 HASH("StructureConsoleLED1x3")
+define LedBack HASH("StructureConsoleLED1x2Back")
+define LedSide HASH("StructureConsoleLED1x2Side")
 
-alias cycleTick r3
-alias lastSound r4
+alias cycle r3
+alias urgent r6
+alias wasUrgent r7
 alias sound r5
 alias nextEvent r15
 alias warning r14
-alias buttonColor r8
+alias color r8
 alias canMute r13
 alias muted r12
 alias button r11
-alias buttonWasDown r10
+alias wasDown r10
 alias remaining r9
 
-move cycleTick 0
-move lastSound -1
+move cycle 0
 move muted 0
-move buttonWasDown 0
+move wasUrgent 0
+move wasDown 0
 
 start:
 yield
-
+# All off without a weather station.
 move warning 0
-move r2 0 # Beacon off if the weather station is disconnected.
-bdns WeatherStation updateAlarm
-l r0 WeatherStation Mode
-seq r2 r0 1 # Storm incoming
-seq r1 r0 2 # In storm
-or r2 r2 r1
-l nextEvent WeatherStation NextWeatherEventTime
+move urgent 0
+move remaining 0
+move r2 0
+bdns Weather updateAlarm
+l r0 Weather Mode
+sgtz r2 r0 # Storm incoming or active
+seq warning r0 2 # In storm
+move urgent warning
+l nextEvent Weather NextWeatherEventTime
 bnan nextEvent updateAlarm
-slt r0 nextEvent 0.1
-sgt r1 nextEvent WarningLeadTime
-or r0 r0 r1
-seq warning r0 0
-
+beqz nextEvent updateAlarm # Unpowered, or nothing scheduled
+# Below zero, the storm is starting or active.
+sle r0 nextEvent WarningLeadTime
+or warning warning r0
+slt r0 nextEvent UrgentTime
+or urgent urgent r0
+max r0 nextEvent 0
+trunc r0 r0
+mul remaining r0 warning
 updateAlarm:
-bdns StormBeacon updateLights
-s StormBeacon On r2
+bdns Beacon updateLights
+s Beacon On r2
 updateLights:
 sbn HASH("StructureFlashingLight") LightName On warning
 and muted muted warning
-
-# A missing or unpowered speaker cannot be acknowledged.
-lbn canMute HASH("StructureKlaxon") KlaxonName Power Maximum
+sgt r0 urgent wasUrgent # Unmute as the urgent alarm starts.
+select muted r0 0 muted
+move wasUrgent urgent
+# Only a powered klaxon can be muted.
+lbn canMute Klaxon KlaxonName Power Maximum
 sgtz canMute canMute
 and canMute canMute warning
-
-lbn button HASH("StructureLogicButton") MuteButtonName Setting Sum
-lbn r0 HASH("ModularDeviceRoundButton") MuteButtonName Setting Sum
+lbn button HASH("StructureLogicButton") MuteName Setting Sum
+lbn r0 HASH("ModularDeviceRoundButton") MuteName Setting Sum
 add button button r0
-lbn r0 HASH("ModularDeviceSquareButton") MuteButtonName Setting Sum
+lbn r0 HASH("ModularDeviceSquareButton") MuteName Setting Sum
 add button button r0
 sgtz button button
-sgt r0 button buttonWasDown
-move buttonWasDown button
+sgt r0 button wasDown
+move wasDown button
 and r0 r0 canMute
 or muted muted r0
 
 select r0 muted 0 warning
-slt r1 cycleTick VoiceTicks
+slt r1 cycle VoiceTicks
 select sound r1 StormIncoming Alarm2
+select sound urgent UrgentSound sound
 select sound r0 sound 0
-add cycleTick cycleTick 1
-mod cycleTick cycleTick CycleTicks
-select cycleTick r0 cycleTick 0
-beq sound lastSound updateKlaxonPower
-sbn HASH("StructureKlaxon") KlaxonName Mode sound
-move lastSound sound
-
-updateKlaxonPower:
-sbn HASH("StructureKlaxon") KlaxonName On r0
-
+add cycle cycle 1
+mod cycle cycle CycleTicks
+select cycle r0 cycle 0
+# Resend every tick in case a klaxon was offline.
+sbn Klaxon KlaxonName Mode sound
+sbn Klaxon KlaxonName On r0
 and canMute canMute r0
-select buttonColor canMute 4 1 # Red when actionable, grey otherwise.
-sbn HASH("ModularDeviceRoundButton") MuteButtonName Color buttonColor
-sbn HASH("ModularDeviceSquareButton") MuteButtonName Color buttonColor
+select color canMute 4 1 # Red when actionable, grey otherwise.
+sbn HASH("ModularDeviceRoundButton") MuteName Color color
+sbn HASH("ModularDeviceSquareButton") MuteName Color color
 
-move remaining 0
-beq warning 0 updateDisplay
-trunc remaining nextEvent
-updateDisplay:
-sbn HASH("StructureConsoleLED5") CountdownName Mode DisplaySeconds
-sbn HASH("StructureConsoleLED5") CountdownName Setting remaining
-sbn HASH("StructureConsoleLED5") CountdownName On 1
-sbn HASH("StructureConsoleLED1x2") CountdownName Mode DisplaySeconds
-sbn HASH("StructureConsoleLED1x2") CountdownName Setting remaining
-sbn HASH("StructureConsoleLED1x2") CountdownName On 1
-sbn HASH("StructureConsoleLED1x3") CountdownName Mode DisplaySeconds
-sbn HASH("StructureConsoleLED1x3") CountdownName Setting remaining
-sbn HASH("StructureConsoleLED1x3") CountdownName On 1
-sbn HASH("StructureConsoleLED1x2Back") CountdownName Mode DisplaySeconds
-sbn HASH("StructureConsoleLED1x2Back") CountdownName Setting remaining
-sbn HASH("StructureConsoleLED1x2Back") CountdownName On 1
-sbn HASH("StructureConsoleLED1x2Side") CountdownName Mode DisplaySeconds
-sbn HASH("StructureConsoleLED1x2Side") CountdownName Setting remaining
-sbn HASH("StructureConsoleLED1x2Side") CountdownName On 1
+sbn Led5 LedName Mode Seconds
+sbn Led5 LedName Setting remaining
+sbn Led5 LedName On 1
+sbn Led1x2 LedName Mode Seconds
+sbn Led1x2 LedName Setting remaining
+sbn Led1x2 LedName On 1
+sbn Led1x3 LedName Mode Seconds
+sbn Led1x3 LedName Setting remaining
+sbn Led1x3 LedName On 1
+sbn LedBack LedName Mode Seconds
+sbn LedBack LedName Setting remaining
+sbn LedBack LedName On 1
+sbn LedSide LedName Mode Seconds
+sbn LedSide LedName Setting remaining
+sbn LedSide LedName On 1
 j start
