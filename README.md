@@ -17,6 +17,7 @@ Scripts that have been migrated to the package layout live in `*.script` directo
 
 ### Furnace
 
+- [Advanced furnace controller](furnace/advanced_furnace_controller.script/README.md) — pairs the recipe-window selector with the three-pump advanced furnace controller.
 - [Fuel mixer](furnace/fuel_mixer.script/README.md) — identifies fuel and oxidizer inputs, adjusts the gas mixer ratio for input temperatures, and controls flow based on input/output pressure.
 
 ### Lights

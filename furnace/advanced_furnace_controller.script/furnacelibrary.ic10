@@ -1,0 +1,128 @@
+alias Furnace d0
+alias LBNext d1
+alias LBPrevious d2
+alias LBDial d3
+alias ICFurnaceController d4
+alias ResNr r3
+alias hashValue r4
+alias TempMM r5
+alias TempMin r6
+alias PresMM r7
+alias PresMin r8
+alias hashMem r9
+alias SetTemp r13
+alias SetPres r14
+define ResMax 17
+define Delay 6
+BWait:
+	s db Setting hashValue
+	l r0 Furnace RecipeHash
+	seq r0 r0 hashValue
+	s Furnace Open r0
+	move hashMem hashValue
+	yield
+	l hashValue db Setting
+	bdns LBNext Dial
+	bdns LBPrevious Dial
+	l r1 LBNext Setting
+	l r2 LBPrevious Setting
+	or r0 r1 r2
+	add ResNr ResNr r1
+	sub ResNr ResNr r2
+	Dial:
+	bdns LBDial SelectRecipe
+	s LBDial Mode ResMax
+	move r0 ResNr
+	l ResNr LBDial Setting
+	sne r0 r0 ResNr
+	max ResNr ResNr 1
+	SelectRecipe:
+	select hashValue r0 0 hashValue
+	sle r0 ResNr ResMax
+	select ResNr r0 ResNr 1
+	select ResNr ResNr ResNr ResMax
+	jr ResNr
+	select hashValue hashValue hashValue HASH("ItemIronIngot")
+	select hashValue hashValue hashValue HASH("ItemCopperIngot")
+	select hashValue hashValue hashValue HASH("ItemSiliconIngot")
+	select hashValue hashValue hashValue HASH("ItemSilverIngot")
+	select hashValue hashValue hashValue HASH("ItemGoldIngot")
+	select hashValue hashValue hashValue HASH("ItemLeadIngot")
+	select hashValue hashValue hashValue HASH("ItemNickelIngot")
+	select hashValue hashValue hashValue HASH("ItemSteelIngot")
+	select hashValue hashValue hashValue HASH("ItemElectrumIngot")
+	select hashValue hashValue hashValue HASH("ItemSolderIngot")
+	select hashValue hashValue hashValue HASH("ItemInvarIngot")
+	select hashValue hashValue hashValue HASH("ItemConstantanIngot")
+	select hashValue hashValue hashValue HASH("ItemAstroloyIngot")
+	select hashValue hashValue hashValue HASH("ItemHastelloyIngot")
+	select hashValue hashValue hashValue HASH("ItemInconelIngot")
+	select hashValue hashValue hashValue HASH("ItemStelliteIngot")
+	select hashValue hashValue hashValue HASH("ItemWaspaloyIngot")
+	seq r0 hashValue hashMem
+	add r12 r12 1
+	select r12 r0 r12 0
+	blt r12 Delay BWait
+	move PresMM 200.1
+	move TempMM 500.2
+	beq hashValue HASH("ItemLeadIngot") SetValue
+	move TempMM 700.2
+	beq hashValue HASH("ItemCopperIngot") SetValue
+	beq hashValue HASH("ItemGoldIngot") SetValue
+	beq hashValue HASH("ItemSilverIngot") SetValue
+	move TempMM 900.2
+	beq hashValue HASH("ItemIronIngot") SetValue
+	beq hashValue HASH("ItemNickelIngot") SetValue
+	move TempMM 1000.2
+	beq hashValue HASH("ItemSiliconIngot") SetValue
+	move PresMM 1100.1
+	beq hashValue HASH("ItemSteelIngot") SetValue
+	move PresMM 1000.1
+	move TempMM 400.05
+	beq hashValue HASH("ItemSolderIngot") SetValue
+	move PresMM 31000.39
+	move TempMM 1100.2
+	beq hashValue HASH("ItemAstroloyIngot") SetValue
+	move PresMM 21000.3
+	beq hashValue HASH("ItemConstantanIngot") SetValue
+	move PresMM 23750.2375
+	move TempMM 700.09
+	beq hashValue HASH("ItemInconelIngot") SetValue
+	move PresMM 1000.02
+	beq hashValue HASH("ItemElectrumIngot") SetValue
+	move PresMM 11000.19
+	move TempMM 1900.21
+	beq hashValue HASH("ItemStelliteIngot") SetValue
+	move PresMM 26000.29
+	move TempMM 975.0975
+	beq hashValue HASH("ItemHastelloyIngot") SetValue
+	move PresMM 51000.51
+	move TempMM 500.07
+	beq hashValue HASH("ItemWaspaloyIngot") SetValue
+	move PresMM 19000.19000
+	move TempMM 1300.14
+	SetValue:
+	floor TempMin TempMM
+	sub TempMM TempMM TempMin
+	mul TempMM TempMM 10000
+	round TempMM TempMM
+	l SetTemp Furnace Temperature
+	div SetTemp SetTemp 100
+	round SetTemp SetTemp
+	mul SetTemp SetTemp 100
+	floor PresMin PresMM
+	sub PresMM PresMM PresMin
+	mul PresMM PresMM 100000
+	round PresMM PresMM
+	l SetPres Furnace Pressure
+	div SetPres SetPres 500
+	round SetPres SetPres
+mul SetPres SetPres 500
+	max SetPres SetPres PresMin
+min SetPres SetPres PresMM
+	max SetTemp SetTemp TempMin
+min SetTemp SetTemp TempMM
+	div r0 SetTemp 10000
+	add r0 r0 SetPres
+	s ICFurnaceController Setting r0
+j BWait

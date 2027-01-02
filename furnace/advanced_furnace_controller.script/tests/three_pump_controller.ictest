@@ -1,0 +1,446 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-three-pump.icsim",
+  "cases": [
+    {
+      "name": "recognizes methane in the current heat-fuel pipe ratio",
+      "focusProgram": "three-pump",
+      "maxTicks": 5,
+      "expect": [
+        { "expression": "r2", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 10, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").On", "expected": 1, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "does not treat methane without oxidizer as fuel",
+      "focusProgram": "three-pump",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"heat-analyzer\").RatioOxygen": 0,
+        "device(\"heat-analyzer\").RatioNitrousOxide": 0,
+        "device(\"heat-analyzer\").RatioOzone": 0,
+        "device(\"heat-analyzer\").RatioMethane": 0.5
+      },
+      "expect": [
+        { "expression": "r2", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "does not treat oxidizer without fuel as direct fuel",
+      "focusProgram": "three-pump",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"heat-analyzer\").RatioMethane": 0,
+        "device(\"heat-analyzer\").RatioHydrogen": 0,
+        "device(\"heat-analyzer\").RatioHydrazine": 0
+      },
+      "expect": [
+        { "expression": "r2", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "recognizes hydrogen with oxygen",
+      "focusProgram": "three-pump",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"heat-analyzer\").RatioMethane": 0,
+        "device(\"heat-analyzer\").RatioHydrogen": 0.5
+      },
+      "expect": [
+        { "expression": "r2", "expected": 1, "atTick": 2 },
+        { "expression": "r7", "expected": 3000, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "recognizes methane with nitrous oxide",
+      "focusProgram": "three-pump",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"heat-analyzer\").RatioOxygen": 0,
+        "device(\"heat-analyzer\").RatioNitrousOxide": 0.5,
+        "device(\"heat-analyzer\").RatioMethane": 0.5
+      },
+      "expect": [
+        { "expression": "r2", "expected": 1, "atTick": 2 },
+        { "expression": "r7", "expected": 6000, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "recognizes hydrogen with ozone",
+      "focusProgram": "three-pump",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"heat-analyzer\").RatioOxygen": 0,
+        "device(\"heat-analyzer\").RatioNitrousOxide": 0,
+        "device(\"heat-analyzer\").RatioOzone": 0.5,
+        "device(\"heat-analyzer\").RatioMethane": 0,
+        "device(\"heat-analyzer\").RatioHydrogen": 0.5
+      },
+      "expect": [
+        { "expression": "r2", "expected": 1, "atTick": 2 },
+        { "expression": "r7", "expected": 6000, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "recognizes gaseous hydrazine without an oxidizer",
+      "focusProgram": "three-pump",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"heat-analyzer\").RatioOxygen": 0,
+        "device(\"heat-analyzer\").RatioNitrousOxide": 0,
+        "device(\"heat-analyzer\").RatioOzone": 0,
+        "device(\"heat-analyzer\").RatioMethane": 0,
+        "device(\"heat-analyzer\").RatioHydrogen": 0,
+        "device(\"heat-analyzer\").RatioHydrazine": 0.5
+      },
+      "expect": [
+        { "expression": "r2", "expected": 1, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "ignores alcohol and liquid fuel or oxidizer ratios",
+      "focusProgram": "three-pump",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"heat-analyzer\").RatioOxygen": 0,
+        "device(\"heat-analyzer\").RatioNitrousOxide": 0,
+        "device(\"heat-analyzer\").RatioOzone": 0,
+        "device(\"heat-analyzer\").RatioMethane": 0,
+        "device(\"heat-analyzer\").RatioHydrogen": 0,
+        "device(\"heat-analyzer\").RatioHydrazine": 0,
+        "device(\"heat-analyzer\").RatioLiquidAlcohol": 0.5,
+        "device(\"heat-analyzer\").RatioLiquidMethane": 0.5,
+        "device(\"heat-analyzer\").RatioLiquidHydrogen": 0.5,
+        "device(\"heat-analyzer\").RatioLiquidHydrazine": 0.5,
+        "device(\"heat-analyzer\").RatioLiquidOxygen": 0.5,
+        "device(\"heat-analyzer\").RatioLiquidNitrousOxide": 0.5,
+        "device(\"heat-analyzer\").RatioLiquidOzone": 0.5
+      },
+      "expect": [
+        { "expression": "r2", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "turns the external pumps off with the furnace",
+      "focusProgram": "three-pump",
+      "maxTicks": 5,
+      "initial": {
+        "device(\"furnace\").On": 0
+      },
+      "expect": [
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "wakes on raw ore, stays active on reagents and idles after ejection",
+      "focusProgram": "three-pump",
+      "maxTicks": 12,
+      "initial": {
+        "device(\"furnace\").Reagents": 0
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"furnace\").slot[0].Occupied": 1
+          }
+        },
+        {
+          "tick": 6,
+          "set": {
+            "device(\"furnace\").slot[0].Occupied": 0,
+            "device(\"furnace\").Reagents": 5
+          }
+        },
+        {
+          "tick": 9,
+          "set": {
+            "device(\"furnace\").Reagents": 0
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").On", "expected": 1, "atTick": 5 },
+        { "expression": "device(\"furnace\").Activate", "expected": 1, "atTick": 5 },
+        { "expression": "device(\"heat-pump\").On", "expected": 1, "atTick": 8 },
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 0, "atTick": 11 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 11 }
+      ]
+    },
+    {
+      "name": "tapers hot gas then stops inside both tolerances",
+      "focusProgram": "three-pump",
+      "maxTicks": 9,
+      "initial": {
+        "device(\"heat-analyzer\").RatioMethane": 0,
+        "device(\"heat-analyzer\").Temperature": 2000
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"furnace\").Temperature": 996
+          }
+        },
+        {
+          "tick": 6,
+          "set": {
+            "device(\"furnace\").Temperature": 999,
+            "device(\"furnace\").Pressure": 1004
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"heat-pump\").Setting", "expected": 10, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").Setting > 0 && device(\"heat-pump\").Setting < 5", "expected": 1, "atTick": 5 },
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 8 }
+      ]
+    },
+    {
+      "name": "prefers hot exhaust and falls back when depleted",
+      "focusProgram": "three-pump",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"waste-analyzer\").Temperature": 1500
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"waste-analyzer\").Pressure": 0
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"waste-pump\").Setting", "expected": 10, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"heat-pump\").On", "expected": 1, "atTick": 5 },
+        { "expression": "device(\"furnace\").Activate", "expected": 1, "atTick": 5 }
+      ]
+    },
+    {
+      "name": "uses cool exhaust before fresh coolant",
+      "focusProgram": "three-pump",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"waste-analyzer\").Temperature": 900,
+        "device(\"furnace\").Temperature": 1200
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"waste-analyzer\").Temperature": 1300
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"waste-pump\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 1, "atTick": 5 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 5 }
+      ]
+    },
+    {
+      "name": "rejects lukewarm exhaust with too little heating effect",
+      "focusProgram": "three-pump",
+      "maxTicks": 3,
+      "initial": {
+        "device(\"waste-analyzer\").Temperature": 850
+      },
+      "expect": [
+        { "expression": "device(\"heat-pump\").On", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "reuses matching exhaust for pressure and tapers the fill",
+      "focusProgram": "three-pump",
+      "maxTicks": 9,
+      "initial": {
+        "device(\"waste-analyzer\").Temperature": 1000,
+        "device(\"furnace\").Temperature": 1000,
+        "device(\"furnace\").Pressure": 900
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"furnace\").Pressure": 992
+          }
+        },
+        {
+          "tick": 6,
+          "set": {
+            "device(\"furnace\").Pressure": 1000
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"waste-pump\").Setting", "expected": 10, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 4, "atTick": 5 },
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 0, "atTick": 8 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 8 }
+      ]
+    },
+    {
+      "name": "bleeds excess pressure then clears output on empty",
+      "focusProgram": "three-pump",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"furnace\").Pressure": 1250,
+        "device(\"furnace\").Temperature": 1000
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"furnace\").Reagents": 0
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 100, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 5 }
+      ]
+    },
+    {
+      "name": "does not pump from an empty heat line",
+      "focusProgram": "three-pump",
+      "maxTicks": 3,
+      "initial": {
+        "device(\"heat-analyzer\").Pressure": 0
+      },
+      "expect": [
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "inhibits all pumps until a recipe is selected",
+      "focusProgram": "three-pump",
+      "maxTicks": 3,
+      "initial": {
+        "device(\"controller\").Setting": 0
+      },
+      "expect": [
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "rejects a heat line colder than the furnace",
+      "focusProgram": "three-pump",
+      "maxTicks": 3,
+      "initial": {
+        "device(\"heat-analyzer\").RatioMethane": 0,
+        "device(\"heat-analyzer\").Temperature": 400
+      },
+      "expect": [
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 0, "atTick": 2 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 2 }
+      ]
+    },
+    {
+      "name": "clears ignition and all flows when switched off",
+      "focusProgram": "three-pump",
+      "maxTicks": 6,
+      "initial": {
+        "device(\"furnace\").Pressure": 1300
+      },
+      "timeline": [
+        {
+          "tick": 3,
+          "set": {
+            "device(\"furnace\").On": 0
+          }
+        }
+      ],
+      "expect": [
+        { "expression": "device(\"furnace\").Activate", "expected": 1, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 10, "atTick": 2 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 100, "atTick": 2 },
+        { "expression": "device(\"heat-pump\").Setting", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"coolant-pump\").Setting", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"waste-pump\").Setting", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"heat-pump\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"coolant-pump\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"waste-pump\").On", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"furnace\").SettingInput", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"furnace\").SettingOutput", "expected": 0, "atTick": 5 },
+        { "expression": "device(\"furnace\").Activate", "expected": 0, "atTick": 5 }
+      ]
+    }
+  ]
+}

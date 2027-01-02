@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "three-pump", "path": "../furnacecontroller3pump.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": {
+        "pins": {
+          "d0": "heat-analyzer",
+          "d1": "heat-pump",
+          "d2": "coolant-analyzer",
+          "d3": "coolant-pump",
+          "d4": "waste-analyzer",
+          "d5": "waste-pump"
+        }
+      },
+      "fields": { "Setting": 1000.1 },
+      "programId": "three-pump"
+    },
+    {
+      "id": "furnace",
+      "slots": { "0": { "Occupied": 0 } },
+      "prefab": "StructureAdvancedFurnace",
+      "connections": { "2": "data" },
+      "fields": {
+        "Temperature": 800,
+        "Reagents": 1,
+        "Pressure": 1000,
+        "On": 1,
+        "Activate": 0,
+        "Combustion": 0,
+        "SettingInput": 0,
+        "SettingOutput": 0
+      }
+    },
+    {
+      "id": "heat-analyzer",
+      "prefab": "StructurePipeAnalysizer",
+      "connections": { "0": "data" },
+      "fields": {
+        "Temperature": 300,
+        "Pressure": 1000,
+        "RatioOxygen": 0.5,
+        "RatioNitrousOxide": 0,
+        "RatioOzone": 0,
+        "RatioMethane": 0.5,
+        "RatioHydrogen": 0,
+        "RatioHydrazine": 0,
+        "RatioLiquidAlcohol": 0,
+        "RatioLiquidMethane": 0,
+        "RatioLiquidHydrogen": 0,
+        "RatioLiquidHydrazine": 0,
+        "RatioLiquidOxygen": 0,
+        "RatioLiquidNitrousOxide": 0,
+        "RatioLiquidOzone": 0
+      }
+    },
+    {
+      "id": "heat-pump",
+      "prefab": "StructureVolumePump",
+      "connections": { "2": "data" },
+      "fields": { "On": 0, "Setting": 0 }
+    },
+    {
+      "id": "coolant-analyzer",
+      "prefab": "StructurePipeAnalysizer",
+      "connections": { "0": "data" },
+      "fields": { "Temperature": 300, "Pressure": 1000 }
+    },
+    {
+      "id": "coolant-pump",
+      "prefab": "StructureVolumePump",
+      "connections": { "2": "data" },
+      "fields": { "On": 0, "Setting": 0 }
+    },
+    {
+      "id": "waste-analyzer",
+      "prefab": "StructurePipeAnalysizer",
+      "connections": { "0": "data" },
+      "fields": { "Temperature": 300, "Pressure": 1000 }
+    },
+    {
+      "id": "waste-pump",
+      "prefab": "StructureVolumePump",
+      "connections": { "2": "data" },
+      "fields": { "On": 0, "Setting": 0 }
+    }
+  ]
+}

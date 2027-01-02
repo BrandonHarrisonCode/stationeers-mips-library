@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "scenario": "./simulation-library.icsim",
+  "cases": [
+    {
+      "name": "Solder target respects its current minimum pressure",
+      "focusProgram": "furnace-library",
+      "maxTicks": 12,
+      "initial": {
+        "device(\"recipe-dial\").Setting": 10,
+        "device(\"furnace\").Temperature": 600,
+        "device(\"furnace\").Pressure": 500
+      },
+      "expect": [
+        { "eventually": "device(\"controller\").Setting == 1000.05", "withinTicks": 10 }
+      ]
+    },
+    {
+      "name": "Inconel target stays below the current 900 K maximum",
+      "focusProgram": "furnace-library",
+      "maxTicks": 12,
+      "initial": {
+        "device(\"recipe-dial\").Setting": 15,
+        "device(\"furnace\").Temperature": 1500,
+        "device(\"furnace\").Pressure": 26000
+      },
+      "expect": [
+        { "eventually": "device(\"controller\").Setting == 23750.09", "withinTicks": 10 }
+      ]
+    },
+    {
+      "name": "Astroloy target respects its current 2000 K maximum",
+      "focusProgram": "furnace-library",
+      "maxTicks": 12,
+      "initial": {
+        "device(\"recipe-dial\").Setting": 13,
+        "device(\"furnace\").Temperature": 2500,
+        "device(\"furnace\").Pressure": 45000
+      },
+      "expect": [
+        { "eventually": "device(\"controller\").Setting == 39000.2", "withinTicks": 10 }
+      ]
+    },
+    {
+      "name": "Stellite target remains below its current 2500 K maximum",
+      "focusProgram": "furnace-library",
+      "maxTicks": 12,
+      "initial": {
+        "device(\"recipe-dial\").Setting": 16,
+        "device(\"furnace\").Temperature": 2600,
+        "device(\"furnace\").Pressure": 25000
+      },
+      "expect": [
+        { "eventually": "device(\"controller\").Setting == 19000.21", "withinTicks": 10 }
+      ]
+    },
+    {
+      "name": "Waspaloy target stays within its current pressure window",
+      "focusProgram": "furnace-library",
+      "maxTicks": 12,
+      "initial": {
+        "device(\"recipe-dial\").Setting": 17,
+        "device(\"furnace\").Temperature": 300,
+        "device(\"furnace\").Pressure": 60000
+      },
+      "expect": [
+        { "eventually": "device(\"controller\").Setting == 51000.05", "withinTicks": 10 }
+      ]
+    }
+  ]
+}
