@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "programs": [
+    { "id": "furnace-library", "path": "../furnacelibrary.ic10", "language": "ic10" }
+  ],
+  "networks": [
+    { "id": "data", "kind": "cable", "cableRole": "powerAndData" }
+  ],
+  "devices": [
+    {
+      "id": "library",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "ic": {
+        "pins": {
+          "d0": "furnace",
+          "d1": "next",
+          "d2": "previous",
+          "d3": "recipe-dial",
+          "d4": "controller"
+        }
+      },
+      "fields": { "Setting": 0 },
+      "programId": "furnace-library"
+    },
+    {
+      "id": "furnace",
+      "prefab": "StructureAdvancedFurnace",
+      "connections": { "2": "data" },
+      "fields": { "Temperature": 500, "Pressure": 500, "RecipeHash": 0, "Open": 0 }
+    },
+    {
+      "id": "next",
+      "prefab": "StructureLogicButton",
+      "connections": { "0": "data" },
+      "fields": { "Setting": 0 }
+    },
+    {
+      "id": "previous",
+      "prefab": "StructureLogicButton",
+      "connections": { "0": "data" },
+      "fields": { "Setting": 0 }
+    },
+    {
+      "id": "recipe-dial",
+      "prefab": "StructureLogicDial",
+      "connections": { "0": "data" },
+      "fields": { "Mode": 17, "Setting": 1 }
+    },
+    {
+      "id": "controller",
+      "prefab": "StructureCircuitHousing",
+      "connections": { "0": "data", "1": "data" },
+      "fields": { "Setting": 0 }
+    }
+  ]
+}

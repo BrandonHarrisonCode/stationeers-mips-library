@@ -1,0 +1,128 @@
+define F 545937711
+define Cap 10
+loop:
+yield
+move r12 0
+move r13 0
+move r14 0
+move r15 0
+lb r0 F On Minimum
+beqz r0 write
+lb r0 F Reagents Sum
+lbs r1 F 0 Occupied Maximum
+max r0 r0 r1
+beqz r0 write
+l r0 db Setting
+trunc r6 r0
+blez r6 write
+sub r5 r0 r6
+mul r5 r5 10000
+round r5 r5
+blez r5 write
+lb r10 F Temperature Average
+lb r11 F Pressure Average
+max r10 r10 1
+max r11 r11 1
+sub r3 r5 r10
+sub r4 r6 r11
+slt r0 r4 -5
+div r15 r4 r11
+mul r15 r15 -500
+select r15 r0 r15 0
+min r15 r15 100
+l r0 d0 RatioOxygen
+l r1 d0 RatioNitrousOxide
+l r8 d0 RatioOzone
+max r1 r1 r8
+sgt r7 r1 r0
+max r0 r0 r1
+l r1 d0 RatioMethane
+l r8 d0 RatioHydrogen
+max r1 r1 r8
+l r8 d0 RatioHydrazine
+max r1 r1 r8
+max r0 r0 r8
+min r0 r0 r1
+sgt r2 r0 0.1
+select r7 r7 6000 3000
+l r1 d0 Temperature
+select r7 r2 r7 r1
+abs r0 r3
+sgt r1 r0 2
+mul r3 r3 r1
+bnez r3 choose
+ble r4 5 write
+choose:
+l r8 d4 Temperature
+l r9 d4 Pressure
+min r0 r8 r9
+blez r0 fresh
+sub r1 r8 r10
+mul r1 r1 r3
+mul r0 r3 r3
+mul r1 r1 2
+bgt r1 r0 recycle
+bnez r3 fresh
+sub r1 r8 r5
+abs r1 r1
+sub r0 r7 r5
+abs r0 r0
+ble r1 r0 recycle
+fresh:
+bltz r3 cool
+move r8 r7
+l r9 d0 Pressure
+select r1 r2 3 1
+jal dose
+div r12 r0 r1
+j write
+cool:
+l r8 d2 Temperature
+l r9 d2 Pressure
+jal dose
+move r13 r0
+j write
+recycle:
+jal dose
+move r14 r0
+write:
+s d1 Setting r12
+s d3 Setting r13
+s d5 Setting r14
+sgtz r0 r12
+s d1 On r0
+and r0 r0 r2
+lb r1 F Combustion Minimum
+sgt r0 r0 r1
+sb F Activate r0
+sgtz r0 r13
+s d3 On r0
+sgtz r0 r14
+s d5 On r0
+max r0 r12 r13
+max r0 r0 r14
+sgtz r0 r0
+mul r0 r0 Cap
+sb F SettingInput r0
+sb F SettingOutput r15
+j loop
+dose:
+blez r9 write
+blez r8 write
+move r0 r4
+beqz r3 scale
+sub r0 r8 r10
+mul r5 r0 r3
+blez r5 write
+div r0 r3 r0
+mul r0 r0 r8
+div r0 r0 r10
+mul r0 r0 r11
+scale:
+mul r8 r6 0.02
+max r8 r8 r4
+min r0 r0 r8
+mul r0 r0 500
+div r0 r0 r9
+min r0 r0 Cap
+j ra
